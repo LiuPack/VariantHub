@@ -24,15 +24,13 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
     private val discovery: DiscoveryResult = runCatching {
         AndroidTargetDiscovery.forProject(project).discover()
     }.getOrElse { error ->
+        log.error("VariantHub：读取 Android 模型失败", error)
         DiscoveryResult(
             apps = emptyList(),
             issues = listOf(
                 Issue(
                     IssueSeverity.ERROR,
-                    VariantHubBundle.message(
-                        "discovery.failed",
-                        error.message ?: error.javaClass.simpleName,
-                    ),
+                    VariantHubBundle.message("discovery.failed", error.toString()),
                 ),
             ),
         )

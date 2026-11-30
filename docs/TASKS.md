@@ -200,4 +200,11 @@
 
 新增文件（一文件一类型）：`discovery/` 的 Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule、AndroidModelReader、ReleaseVariantMapper、AndroidTargetDiscovery、SyncedAndroidModelReader；`ui/DiscoverySummaryPanel`；测试 `ReleaseVariantMapperTest`、`AndroidTargetDiscoveryTest`、`DiscoverySummaryPanelTest`。
 
+**T1.5 首轮运行发现的两个运行时问题（已修，待复验）**
+
+1. `NoClassDefFoundError: com/android/tools/idea/gradle/project/model/GradleAndroidModel` —— 根因：`com.intellij.modules.androidstudio` 由**核心** `lib/intellij.platform.ide.impl.jar` 声明，只是兼容性模块；`android.jar` 属于插件 `org.jetbrains.android`（其 `META-INF/plugin.xml` 中 `<id>org.jetbrains.android</id>`）。只依赖模块时插件类加载器看不到 Android 类。已改 `plugin.xml` 增加 `<depends>org.jetbrains.android</depends>`。
+2. 菜单项显示 `action.batchBuildRelease.text` 原文 —— 平台未按 `<resource-bundle>` 解析 action 的 `text` 属性。已改为在 `AnAction` 构造参数里传入 bundle 文案，并移除 plugin.xml 上的 text/description。
+3. 顺带改进：模型读取异常现在 `log.error` 记录完整堆栈（此前只显示 message）。
+
+
 

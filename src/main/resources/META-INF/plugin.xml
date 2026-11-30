@@ -18,6 +18,9 @@
     ]]></description>
 
     <!-- Product and plugin compatibility requirements. -->
+    <!-- 必须依赖 Android 插件本体：android.jar 由 org.jetbrains.android 提供；
+         com.intellij.modules.androidstudio 只是核心声明的兼容性模块，不带来 Android 类。 -->
+    <depends>org.jetbrains.android</depends>
     <depends>com.intellij.modules.androidstudio</depends>
     <depends>org.jetbrains.kotlin</depends>
 
@@ -27,9 +30,7 @@
 
     <actions>
         <action id="VariantHub.BatchBuildRelease"
-                class="org.liupack.varianthub.action.BatchBuildReleaseAction"
-                text="action.batchBuildRelease.text"
-                description="action.batchBuildRelease.description">
+                class="org.liupack.varianthub.action.BatchBuildReleaseAction">
             <add-to-group group-id="BuildMenu" anchor="last" />
             <add-to-group group-id="ToolsMenu" anchor="last" />
         </action>
