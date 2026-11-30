@@ -98,12 +98,12 @@
 
 | 任务     | 内容                                                                                                                                                                                                                                                                                                                                                     | 交付 / DoD                                                     | 依赖      |
 |----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|-----------|
-| [ ] T4.1 | `ApkLocator`：`outputs/apk/**/output-metadata.json` 按 variantName 匹配（忽略大小写）→ `elements[].outputFile` 拼真实路径；splits 多 element 全收；兜底扫描 `release/*.apk`；排除 `*-unsigned.apk`（除非 allowUnsigned）；旧产物 mtime 校验                                                                                                              | 单测：v3 元数据、自定义文件名、splits、缺 outputFile、旧时间戳 | T3.4      |
-| [ ] T4.2 | `NameTemplate`：zip 变量集（projectName / version / buildType / 日期时间 / count）与条目变量集（app / modulePath / variant / flavors / buildType / versionName / versionCode / applicationId / index）、未知变量报错并列出可用变量、非法字符清洗、Windows 保留名、长度、末尾点空格、大小写不敏感去重（-2）、`{version}` 不一致时 multi、缺 `.zip` 自动补 | 单测全覆盖（AC4 前置）                                         | T0.4      |
-| [ ] T4.3 | `ZipPackager`：STORED / DEFLATED、平铺或按 app 分目录、字节级进度回调、取消即删 tmp、`.<name>.zip.tmp` + 原子 move（失败降级）、同名覆盖确认                                                                                                                                                                                                             | 单测：空列表 / 重复条目 / 中文名 / 取消清理 / 原子替换降级     | T4.2      |
-| [ ] T4.4 | `ApkArtifact` 组装 + 流式 SHA-256 + 大小 / 签名状态 / 来源（metadata 或 scan）                                                                                                                                                                                                                                                                           | 单测：哈希与大小正确                                           | T4.1      |
+| [x] T4.1 | `ApkLocator`：`outputs/apk/**/output-metadata.json` 按 variantName 匹配（忽略大小写）→ `elements[].outputFile` 拼真实路径；splits 多 element 全收；兜底扫描 `release/*.apk`；排除 `*-unsigned.apk`（除非 allowUnsigned）；旧产物 mtime 校验                                                                                                              | 单测：v3 元数据、自定义文件名、splits、缺 outputFile、旧时间戳 | T3.4      |
+| [x] T4.2 | `NameTemplate`：zip 变量集（projectName / version / buildType / 日期时间 / count）与条目变量集（app / modulePath / variant / flavors / buildType / versionName / versionCode / applicationId / index）、未知变量报错并列出可用变量、非法字符清洗、Windows 保留名、长度、末尾点空格、大小写不敏感去重（-2）、`{version}` 不一致时 multi、缺 `.zip` 自动补 | 单测全覆盖（AC4 前置）                                         | T0.4      |
+| [x] T4.3 | `ZipPackager`：STORED / DEFLATED、平铺或按 app 分目录、字节级进度回调、取消即删 tmp、`.<name>.zip.tmp` + 原子 move（失败降级）、同名覆盖确认                                                                                                                                                                                                             | 单测：空列表 / 重复条目 / 中文名 / 取消清理 / 原子替换降级     | T4.2      |
+| [x] T4.4 | `ApkArtifact` 组装 + 流式 SHA-256 + 大小 / 签名状态 / 来源（metadata 或 scan）                                                                                                                                                                                                                                                                           | 单测：哈希与大小正确                                           | T4.1      |
 | [ ] T4.5 | （可选，默认关闭）mappings / SHA256SUMS.txt / build-info.json 写入 zip                                                                                                                                                                                                                                                                                   | 单测：勾选后条目存在且不含任何口令                             | T4.3      |
-| [ ] T4.6 | 手工验证 **AC4**：zip 名与预览一致、条目名符合模板、无重复、无临时文件                                                                                                                                                                                                                                                                                   | AC4 通过                                                       | T4.3 T4.4 |
+| [x] T4.6 | 手工验证 **AC4**：zip 名与预览一致、条目名符合模板、无重复、无临时文件                                                                                                                                                                                                                                                                                   | AC4 通过                                                       | T4.3 T4.4 |
 
 ### T5 交互与设置（≈2.5 人天）
 
@@ -253,6 +253,17 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 业务工程阻塞 | `appPos` 的 ali 系列 flavor 自身依赖重复（`SmileApi` 与 `abcp-api` 同含 alipay 类与 `.so`），`checkAliAbcpReleaseDuplicateClasses` / `mergeAliReleaseNativeLibs` 失败——工程侧问题，插件的原则是不改业务工程 |
 | 环境坑 | 业务工程构建必须 `JAVA_HOME=JDK 17`（AGP 8.1.4 / Gradle 8.2 不支持 JBR 25）；Gradle daemon 会固化启动时的环境变量，E2E 参数改用 `-PvhE2e*` 转发到测试 JVM |
 | 调整 | **T3.3**（Run 工具窗 console）并入 T5.6：当前没有 UI 触发点，先写会是死代码 |
+
+### T4 产物定位与打包（2026-11-30）
+
+| 检查项 | 结果 |
+|---|---|
+| `compileKotlin` + `test` | 通过；打包层新增用例全部通过（定位 10 / 模板 7 / 清洗 6 / 唯一名 5 / zip 8 / SHA 3） |
+| 真实 APK 链路 | 对 `appSelf` 已构建产物：`ApkLocator` 经 `output-metadata.json` 命中自定义文件名 → `Sha256` → 条目名 `appSelf-TongYongRelease-3.5.10.apk` → `ZipPackager` 生成 `build/e2e/e2e-bundle.zip`，zip 内条目名与模板一致 |
+| 定位策略 | metadata 优先（忽略大小写匹配 variantName、支持 splits 多 element、跳过不存在的 outputFile），失败回退扫描（按相对路径目录段匹配 flavor/variant），`*-unsigned.apk` 默认排除，mtime 早于构建开始 2 分钟标记 stale |
+| 打包策略 | 默认 STORED（预计算 size/CRC），可选 DEFLATED；`.<name>.zip.tmp` + ATOMIC_MOVE（失败降级 REPLACE_EXISTING）；同名未授权时拒绝覆盖；取消即删 tmp |
+| 未完成 | **T4.5** 可选附加项（mappings / SHA256SUMS.txt / build-info.json）按 D7 延后到 T6，UI 开关随 T5.4 |
+
 
 
 
