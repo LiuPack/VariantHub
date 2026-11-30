@@ -59,6 +59,10 @@ object BatchBuildValidator {
             )
         }
 
+        if (request.selected.size > 1 && !request.continueOnFailure) {
+            issues += Issue(IssueSeverity.WARNING, VariantHubBundle.message("validate.multiWithoutContinue"))
+        }
+
         if (request.selected.any { it.versionName.isBlank() }) {
             issues += Issue(IssueSeverity.WARNING, VariantHubBundle.message("validate.unknownVersion"))
         }

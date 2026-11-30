@@ -10,7 +10,8 @@ data class BuildOutputSettings(
     var zipNameTemplate: String = "{projectName}-{version}-{yyyyMMdd}-{HHmm}.zip",
     var entryNameTemplate: String = "{app}-{variant}-{versionName}.apk",
     var continueOnFailure: Boolean = true,
-    var packPartial: Boolean = false,
+    /** 有变体失败时仍打包已成功项（zip 会跳过失败项并加 -partial 后缀）。 */
+    var packPartial: Boolean = true,
     var includeMappings: Boolean = false,
     var includeChecksums: Boolean = false,
     var compression: ZipCompression = ZipCompression.STORED,

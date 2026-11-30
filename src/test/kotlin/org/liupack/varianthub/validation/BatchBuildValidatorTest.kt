@@ -43,6 +43,7 @@ class BatchBuildValidatorTest {
         outputDir: Path = tmp.newFolder("out").toPath(),
         zipTemplate: String = "{projectName}-{version}-{yyyyMMdd}-{HHmm}.zip",
         entryTemplate: String = "{app}-{variant}-{versionName}.apk",
+        continueOnFailure: Boolean = true,
     ) = ValidationRequest(
         projectName = "szpos-android",
         selected = selected,
@@ -50,6 +51,7 @@ class BatchBuildValidatorTest {
         zipTemplate = zipTemplate,
         entryTemplate = entryTemplate,
         now = now,
+        continueOnFailure = continueOnFailure,
     )
 
     @Test
@@ -125,6 +127,24 @@ class BatchBuildValidatorTest {
         val result = BatchBuildValidator.validate(request(selected = listOf(variant(versionName = ""))))
         assertFalse(result.hasError)
         assertTrue(result.issues.any { it.severity == IssueSeverity.WARNING })
+    }
+
+    @Test
+    fun warnsWhenMultipleVariantsWithoutContinue() {
+        val result = BatchBuildValidator.validate(
+            request(
+                selected = listOf(variant(name = "aliRelease"), variant(name = "wxRelease")),
+                continueOnFailure = false,
+            ),
+        )
+        assertFalse(result.hasError)
+        assertTrue(result.issues.any { it.message.contains("失败时继续") })
+    }
+
+    @Test
+    fun noContinueWarningForSingleVariant() {
+        val result = BatchBuildValidator.validate(request(continueOnFailure = false))
+        assertFalse(result.issues.any { it.message.contains("失败时继续") })
     }
 
     @Test

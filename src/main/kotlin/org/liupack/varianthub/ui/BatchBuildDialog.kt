@@ -169,6 +169,7 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
                 zipTemplate = settings.zipNameTemplate,
                 entryTemplate = settings.entryNameTemplate,
                 now = ZonedDateTime.now(),
+                continueOnFailure = settings.continueOnFailure,
             ),
         )
         lastValidation = result

@@ -14,4 +14,6 @@ data class ValidationRequest(
     val zipTemplate: String,
     val entryTemplate: String,
     val now: ZonedDateTime,
+    /** 是否对多个变体启用 --continue（单个失败不影响其余）。 */
+    val continueOnFailure: Boolean = true,
 )

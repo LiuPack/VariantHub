@@ -117,11 +117,22 @@ class BuildProgressTask(
             val exitCode = (runResult as? BuildRunResult.Completed)?.exitCode ?: -1
             val cancelled = (runResult as? BuildRunResult.Completed)?.cancelled ?: false
 
+            val parse = parser.snapshot()
+            val failedTasks = parse.taskStates
+                .filterValues { it == org.liupack.varianthub.model.TaskState.FAILED }
+                .keys
+
             val artifacts = mutableListOf<ApkArtifact>()
             val failures = mutableListOf<String>()
             if (!cancelled) {
                 indicator.text = VariantHubBundle.message("build.locating")
                 for (variant in selectedVariants) {
+                    // 任务失败的变体不采用磁盘上的旧 APK，直接跳过
+                    if (variant.assembleTask in failedTasks) {
+                        failures += "${variant.name}: TASK_FAILED"
+                        sink.error(VariantHubBundle.message("build.taskFailed", variant.name))
+                        continue
+                    }
                     when (val located = ApkLocator().locate(variant, startTime)) {
                         is ApkLocateOutcome.Found -> located.apks.forEach { apk ->
                             artifacts += ApkArtifactFactory.create(variant, apk)
@@ -135,7 +146,6 @@ class BuildProgressTask(
                 }
             }
 
-            val parse = parser.snapshot()
             val zipPath = packIfNeeded(indicator, artifacts, parse.result, cancelled, outputDir, sink)
             val outcome = BuildOutcome(
                 exitCode = exitCode,
