@@ -145,7 +145,7 @@
 
 ---
 
-## 4. 待你确认的决策点
+## 4. 决策点（D1–D8 已于 2026-11-30 确认，按下列建议执行）
 
 | # | 决策 | 建议 |
 |---|---|---|
@@ -167,3 +167,25 @@
 | 人天 | 0.6 | 1.5 | 2 | 2 | 1.5 | 2.5 | 1.5 | **≈11.6** |
 
 与方案第 12 节的 11–11.5 人天一致；P5 若先用简化布局可压到 9 天左右。
+
+---
+
+## 6. 开发记录（每轮追加）
+
+### T0 基线（2026-11-30 完成）
+
+| 检查项 | 命令 / 方式 | 结果 |
+|---|---|---|
+| 编译 | `gradlew.bat compileKotlin`（Gradle JDK = JBR 25） | 通过 |
+| 单测 | `gradlew.bat test` | 1 个用例通过（`VariantHubBundleTest`） |
+| 描述符 + 打包 | `gradlew.bat verifyPluginProjectConfiguration buildPlugin` | 通过；产物 `VariantHub-1.0.0-SNAPSHOT.zip` (27 KB) |
+| 回滚点 | `git commit 441c0ab` | 32 个文件，工作树干净 |
+| 未完成 | `runIde` 手工点菜单、`verifyPlugin` 全量验证 | 分别由 T1.5、T6.3 承接（`verifyPlugin` 需下载约 1.4GB IDE 安装包，先跳过） |
+
+**已知提示**：`verifyPluginProjectConfiguration` 建议 2024.3+ 平台移除 `until-build`；方案 N4 要求锁定 AI-262，故保留，待 T6.3 定稿。
+
+**环境注意**（避免重复踩坑）：
+- 构建必须设 `JAVA_HOME=D:/soft/JetbrainsTools/Android Studio/jbr`（JBR 25），平台类文件为 Java 25。
+- 在本机 MSYS bash 下用 `./gradlew.bat`；`./gradlew`（sh 脚本）会被 MSYS 参数转换破坏成 `D;/DemoSpace/...`。
+- 原 `.gitignore` 为 CRLF 行尾，导致规则失效、`build/` 被误暂存；已改为 LF 并补 `*.iml`。
+
