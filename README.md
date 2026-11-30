@@ -1,155 +1,81 @@
 # VariantHub
 
-[![Twitter Follow](https://img.shields.io/badge/follow-%40JBPlatform-1DA1F2?logo=twitter)](https://twitter.com/JBPlatform)
-[![Developers Forum](https://img.shields.io/badge/JetBrains%20Platform-Join-blue)][jb:forum]
+在 Android Studio 内**批量构建 Release APK** 的 IntelliJ 平台插件：一个对话框里多选 app、多选 release flavor，定义并校验签名，
+用**一次 Gradle 调用**完成全部 assemble 任务，最后按模板重命名并打成一个 zip。
 
-## Overview
+- 目标 IDE：Android Studio 2026.2.2（AI-262），`since-build=262 until-build=262.*`
+- 验证工程：AGP 8.1.4 / Gradle 8.2（业务工程需 JDK 17 作为 Gradle JDK）
 
-This repository implements an IntelliJ Platform plugin.
+## 功能
 
-## Demo Functionality
+| 能力 | 说明 |
+|---|---|
+| 多选 app / 变体 | 从已 Sync 的 Android 模型列出所有 application 模块与 release 变体，跨 app 勾选 |
+| 签名 | 多 profile 管理（keystore 路径/类型/alias/口令/v1 v2）、「测试签名」校验口令与证书有效期、从项目导入已有 signingConfig（不含口令）、每 app 三态：插件注入 / 复用项目签名 / 允许未签名 |
+| 一次调用 | 所有选中项合并成一条 `gradlew` 命令，默认 `--continue`，单个变体失败不影响其余 |
+| 产物定位 | 以 AGP 的 `output-metadata.json` 为准（兼容自定义 APK 文件名与 split APK），失败才回退扫描 |
+| 打包 | 按模板重命名条目、大小写不敏感去重、STORED/DEFLATED、`.tmp` + 原子落盘；有失败时只打成功项并加 `-partial` |
+| 结果 | Run 工具窗实时输出、日志文件、结果表（大小/SHA-256/签名）、重跑失败项、通知 |
+| 设置 | `.idea/variantHub.xml`（不含口令）+ IDE PasswordSafe（可选「记住密码」） |
 
-The sample plugin adds a `My Tool Window` tool window with a simple functionality of shuffling a random number.
+## 使用
 
-## Plugin structure
+1. `Build` → `VariantHub: 批量构建 Release APK...`（`Tools` 菜单也有入口）
+2. 「应用与变体」勾选要构建的 release 变体
+3. 「签名」新建 profile 或「从项目导入」，填好 alias 与口令，「测试签名」通过后，为每个 app 选签名方式
+4. 「输出与打包」设置 zip 名称模板/条目模板/输出目录与选项（右侧实时预览）
+5. 底部校验通过后点「开始构建」
 
-A generated project contains the following content structure:
+模板变量：
 
-```
-.
-├── .run/                   Predefined Run/Debug Configurations
-├── gradle
-│   ├── wrapper/            Gradle Wrapper
-│   ├── libs.versions.toml  Version catalog
-├── src                     Plugin sources
-│   └── main
-│       ├── kotlin/         Kotlin production sources
-│       └── resources/      Plugin resources
-│           ├── META-INF/   Plugin configuration file and logo
-│           └── messages/   Message bundles
-├── .gitignore              Git ignoring rules
-├── build.gradle.kts        Gradle build configuration
-├── gradle.properties       Gradle configuration properties
-├── gradlew                 *nix Gradle Wrapper script
-├── gradlew.bat             Windows Gradle Wrapper script
-├── README.md               This file
-└── settings.gradle.kts     Gradle project settings
-```
+- zip：`{projectName} {version} {buildType} {yyyyMMdd} {HHmm} {yyyyMMdd-HHmmss} {count}`
+- 条目：`{app} {modulePath} {variant} {flavors} {buildType} {versionName} {versionCode} {applicationId} {index}`
 
-In addition to the configuration files, the most crucial part is the `src` directory, which contains our implementation
-and the manifest for our plugin – [plugin.xml][file:plugin.xml].
+## 安全边界
 
-> [!NOTE]
-> To use Java in your plugin, create the `/src/main/java` directory.
+- 口令只存在于内存与 IDE PasswordSafe；Gradle 通过 **临时 properties 文件** `-Pvh.secretsFile` 读取，构建结束（含取消、异常、IDE 退出）即删除
+- 命令行、init 脚本、`.idea/variantHub.xml`、日志、zip 中**均不含口令**；日志统一脱敏
+- 不修改业务工程的 `build.gradle` / `settings.gradle`；生成的 init 脚本与临时文件都在系统临时目录
 
-The plugin logo is placed in `src/main/resources/META-INF/pluginIcon.svg`.
-See [Plugin Logo][docs:logo] for more information and logo requirements.
+## 已知限制
 
-## Build script
+- 只处理 `release` build type，不支持 AAB、dynamic feature、KMP、test-only 模块
+- 不自动触发 Gradle Sync，只提示用户 Sync
+- 不做 zip 签名/加密、不做 APK 二次对齐、不做版本号自增
+- 业务工程若自身依赖冲突（重复类/重复 .so），插件只如实报告失败，不替用户改工程
 
-The [build.gradle.kts][file:build.gradle.kts] is the core of the project definition.
-It applies three Gradle plugins:
+## 开发
 
-| Plugin                            | Description                                                                      |
-|-----------------------------------|----------------------------------------------------------------------------------|
-| `org.jetbrains.kotlin.jvm`        | Adds Kotlin support                                                              |
-| `org.jetbrains.changelog`         | Simplifies patching the [CHANGELOG.md][file:CHANGELOG.md] file                   |
-| `org.jetbrains.intellij.platform` | The [IntelliJ Platform Gradle Plugin][docs:intellij-platform-gradle-plugin-docs] |
-
-The `intellijPlatform` dependencies block selects the IDE to compile against:
-
-```kotlin
-intellijIdea("2026.2.5.1")
+```bash
+# 本机 Windows + MSYS bash 下：
+export JAVA_HOME="D:/soft/JetbrainsTools/Android Studio/jbr"   # JDK 25
+./gradlew.bat test            # 单元测试
+./gradlew.bat runIde          # 启动沙箱 Android Studio
+./gradlew.bat buildPlugin     # 产物：build/distributions/VariantHub-<version>.zip
+./gradlew.bat verifyPlugin    # 兼容性验证（首次会下载目标 IDE）
 ```
 
-See [Target Versions][docs:target-version] for more information.
+可选 E2E（对真实工程注入签名并构建）：
 
-The `intellijPlatform` dependencies block also contains a dependency on the platform testing framework:
-
-```kotlin
-testFramework(TestFrameworkType.Platform)
+```bash
+./gradlew.bat test --tests "*GradleE2ESmokeTest*" \
+  -PvhE2eProject=D:/WorkFace/szpos-android \
+  -PvhE2eTask=:appSelf:assembleTongYongRelease \
+  -PvhE2eJavaHome=D:/Android/Jdk
 ```
 
-See [Testing][docs:testing] for more information
+## 目录结构
 
-## Plugin configuration file
-
-The plugin configuration file is a [plugin.xml][file:plugin.xml] file located in the `src/main/resources/META-INF`
-directory.
-It provides general information about the plugin, its dependencies, extensions, and listeners.
-
-You can read more about this file in the [Plugin Configuration File][docs:plugin.xml] section of our documentation.
-
-### Plugin ID and name
-
-Generated plugin ID and name may require adjustment.
-
-These values are generated based on _Group ID_ and _Artifact ID_ provided in the IDE Plugin wizard.
-It is recommended to review `<id>` and `<name>` elements in the plugin.xml file, and adjust them if needed.
-
-Please note that Gradle properties `rootProject.name` and `project.group` don't need to match the `<id>` and `<name>`
-elements.
-There is no IntelliJ Platform-related reason they should as they serve different functions.
-
-## Predefined Run/Debug configurations
-
-Within the default project structure, there is a `.run` directory provided containing predefined *Run/Debug
-configurations* that expose corresponding Gradle tasks:
-
-| Configuration name  | Description                                                                                                                                                                           |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Run IDE with Plugin | Runs [`:runIde`][docs:intellij-platform-gradle-plugin-runIde] IntelliJ Platform Gradle Plugin task. Use the *Debug* icon for plugin debugging.                                        |
-| Run Tests           | Runs [`:check`][gradle:lifecycle-tasks] Gradle task.                                                                                                                                  |
-| Run Verifications   | Runs [`:verifyPlugin`][docs:intellij-platform-gradle-plugin-verifyPlugin] IntelliJ Platform Gradle Plugin task to check the plugin compatibility against the specified IntelliJ IDEs. |
-
-> [!NOTE]
-> You can find the logs from the running task in the `idea.log` tab.
-
-## Publishing the plugin
-
-> [!TIP]
-> Make sure to follow all guidelines listed in [Publishing a Plugin][docs:publishing] to follow all recommended and
-required steps.
-
-Releasing a plugin to [JetBrains Marketplace](https://plugins.jetbrains.com) is a straightforward operation that uses
-the `publishPlugin` Gradle task provided by
-the [intellij-platform-gradle-plugin][docs:intellij-platform-gradle-plugin-docs].
-
-You can also upload the plugin to the [JetBrains Plugin Repository](https://plugins.jetbrains.com/plugin/upload)
-manually via UI.
-
-## Useful links
-
-- [IntelliJ Platform SDK Plugin SDK][docs]
-- [IntelliJ Platform Gradle Plugin Documentation][docs:intellij-platform-gradle-plugin-docs]
-- [IntelliJ Platform Explorer][jb:ipe]
-- [JetBrains Marketplace Quality Guidelines][jb:quality-guidelines]
-- [IntelliJ Platform UI Guidelines][jb:ui-guidelines]
-- [JetBrains Marketplace Paid Plugins][jb:paid-plugins]
-- [IntelliJ SDK Code Samples][gh:code-samples]
-
-[docs]: https://plugins.jetbrains.com/docs/intellij
-[docs:plugin.xml]: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html?from=IJPluginReadmeFile
-[docs:publishing]: https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginReadmeFile
-[docs:intellij-platform-gradle-plugin-docs]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html?from=IJPluginReadmeFile
-[docs:intellij-platform-gradle-plugin-runIde]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html?from=IJPluginReadmeFile#runIde
-[docs:intellij-platform-gradle-plugin-verifyPlugin]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html?from=IJPluginReadmeFile#verifyPlugin
-[docs:logo]: https://plugins.jetbrains.com/docs/intellij/plugin-icon-file.html?from=IJPluginReadmeFile
-[docs:target-version]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html?from=IJPluginReadmeFile#target-versions
-[docs:testing]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html?from=IJPluginReadmeFile#testing
-
-[file:build.gradle.kts]: ./build.gradle.kts
-[file:CHANGELOG.md]: ./CHANGELOG.md
-[file:gradle.properties]: ./gradle.properties
-[file:plugin.xml]: ./src/main/resources/META-INF/plugin.xml
-
-[gh:code-samples]: https://github.com/JetBrains/intellij-sdk-code-samples
-
-[gradle:lifecycle-tasks]: https://docs.gradle.org/current/userguide/java_plugin.html#lifecycle_tasks
-
-[jb:github]: https://github.com/JetBrains/.github/blob/main/profile/README.md
-[jb:forum]: https://platform.jetbrains.com/
-[jb:quality-guidelines]: https://plugins.jetbrains.com/docs/marketplace/quality-guidelines.html
-[jb:paid-plugins]: https://plugins.jetbrains.com/docs/marketplace/paid-plugins-marketplace.html
-[jb:ipe]: https://jb.gg/ipe
-[jb:ui-guidelines]: https://jetbrains.github.io/ui
+```
+src/main/kotlin/org/liupack/varianthub/
+├── action/       菜单入口
+├── build/        命令拼装、进程执行、输出解析、APK 定位、构建计划
+├── discovery/    唯一接触 com.android.tools.idea.* 的发现层
+├── model/        领域模型（一文件一类型）
+├── packaging/    名称模板、清洗、zip 打包、附加项
+├── settings/     .idea/variantHub.xml 持久化与映射
+├── signing/      签名 profile、keystore 校验、init 脚本、secrets 文件
+├── ui/           对话框、三个页签、后台任务、结果窗、console
+├── util/         脱敏、路径、SHA-256
+└── VariantHubBundle.kt
+```
