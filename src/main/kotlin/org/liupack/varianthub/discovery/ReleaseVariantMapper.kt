@@ -12,16 +12,24 @@ object ReleaseVariantMapper {
     fun releaseVariants(raw: RawModule): List<ReleaseVariant> {
         val buildFolder = raw.buildFolder ?: return emptyList()
         return raw.variants
-            .filter { it.buildType.equals(RELEASE, ignoreCase = true) }
+            .filter { isRelease(it) }
             .sortedBy { it.name.lowercase() }
             .map { toReleaseVariant(raw, it, buildFolder) }
     }
+
+    /**
+     * release 判定：buildType 为 release；buildType 缺失时退化为看变体名后缀，
+     * 避免个别同步结果下 buildType 为空导致整个 app 被判成"无 release 变体"。
+     */
+    fun isRelease(variant: RawVariant): Boolean =
+        variant.buildType.equals(RELEASE, ignoreCase = true) ||
+            (variant.buildType.isBlank() && variant.name.lowercase().endsWith(RELEASE))
 
     private fun toReleaseVariant(raw: RawModule, variant: RawVariant, buildFolder: java.io.File): ReleaseVariant =
         ReleaseVariant(
             app = raw.moduleName,
             name = variant.name,
-            buildType = variant.buildType,
+            buildType = variant.buildType.ifBlank { RELEASE },
             flavors = variant.productFlavors,
             displayName = variant.displayName,
             assembleTask = assembleTaskPath(raw.modulePath, variant),

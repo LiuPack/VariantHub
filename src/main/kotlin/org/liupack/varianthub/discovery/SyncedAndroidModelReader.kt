@@ -3,6 +3,7 @@ package org.liupack.varianthub.discovery
 import com.android.tools.idea.gradle.model.IdeAndroidProjectType
 import com.android.tools.idea.gradle.model.IdeVariantCore
 import com.android.tools.idea.gradle.project.model.GradleAndroidModel
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.module.Module
 import com.intellij.openapi.module.ModuleManager
 import com.intellij.openapi.project.Project
@@ -10,8 +11,16 @@ import com.intellij.openapi.project.Project
 /**
  * 生产实现：[AndroidModelReader] 的唯一实现，也是插件里唯一接触
  * `com.android.tools.idea.*` 内部 API 的类 —— IDE 升级时只需改这里。
+ *
+ * 注意两处实测坑：
+ * 1. 一个 Gradle 工程会拆出 `.main` / `.unitTest` / `.androidTest` 等源集模块，
+ *    Gradle 路径相同，由 [AndroidTargetDiscovery] 去重；
+ * 2. `GradleAndroidModel.getVariants()` 在某些同步结果下为空，需回退到
+ *    `IdeAndroidProject.coreVariants`。
  */
 class SyncedAndroidModelReader(private val project: Project) : AndroidModelReader {
+
+    private val log = Logger.getInstance(SyncedAndroidModelReader::class.java)
 
     override fun read(): List<RawModule> =
         ModuleManager.getInstance(project).modules.mapNotNull { module -> readModule(module) }
@@ -19,14 +28,26 @@ class SyncedAndroidModelReader(private val project: Project) : AndroidModelReade
     private fun readModule(module: Module): RawModule? {
         val model = GradleAndroidModel.get(module) ?: return null
         val androidProject = model.androidProject
-        val gradlePath = androidProject.projectPath.projectPath
+        val gradlePath = ReleaseVariantMapper.normalizeModulePath(androidProject.projectPath.projectPath)
+        val ideVariants = model.variants
+        val coreVariants = androidProject.coreVariants
+        val variants: List<IdeVariantCore> = if (ideVariants.isNotEmpty()) ideVariants else coreVariants.toList()
+        val kind = androidProject.projectType.toKind()
+
+        log.info(
+            "VariantHub 模型: module=${module.name} kind=$kind path=$gradlePath " +
+                "ideVariants=${ideVariants.size} coreVariants=${coreVariants.size} " +
+                "selected=${model.selectedVariantName}",
+        )
+
         return RawModule(
-            modulePath = ReleaseVariantMapper.normalizeModulePath(gradlePath),
-            moduleName = module.name,
-            kind = androidProject.projectType.toKind(),
+            modulePath = gradlePath,
+            moduleName = gradlePath.substringAfterLast(':').ifBlank { module.name },
+            ideModuleName = module.name,
+            kind = kind,
             signingConfigNames = androidProject.signingConfigs.map { it.name }.sorted(),
             buildFolder = androidProject.buildFolder,
-            variants = model.variants.map { it.toRawVariant() },
+            variants = variants.map { it.toRawVariant() },
         )
     }
 

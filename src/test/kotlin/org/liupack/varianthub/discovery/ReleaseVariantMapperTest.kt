@@ -1,6 +1,7 @@
 package org.liupack.varianthub.discovery
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -12,11 +13,13 @@ class ReleaseVariantMapperTest {
     private fun rawModule(
         modulePath: String = ":appPos",
         moduleName: String = "appPos",
+        ideModuleName: String = "szpos-android.appPos",
         variants: List<RawVariant> = listOf(variant()),
         buildFolder: File? = this.buildFolder,
     ) = RawModule(
         modulePath = modulePath,
         moduleName = moduleName,
+        ideModuleName = ideModuleName,
         kind = RawModuleKind.APPLICATION,
         signingConfigNames = emptyList(),
         buildFolder = buildFolder,
@@ -65,6 +68,15 @@ class ReleaseVariantMapperTest {
     }
 
     @Test
+    fun treatsBlankBuildTypeWithReleaseSuffixAsRelease() {
+        val result = ReleaseVariantMapper.releaseVariants(
+            rawModule(variants = listOf(variant(buildType = ""), variant(name = "aliDebug", buildType = ""))),
+        )
+        assertEquals(1, result.size)
+        assertEquals("release", result.single().buildType)
+    }
+
+    @Test
     fun sortsVariantsByNameIgnoringCase() {
         val result = ReleaseVariantMapper.releaseVariants(
             rawModule(
@@ -110,5 +122,11 @@ class ReleaseVariantMapperTest {
         assertEquals(11120932, variant.versionCode)
         assertTrue(variant.signedByProject)
         assertEquals(listOf("aliAbcp"), variant.flavors)
+    }
+
+    @Test
+    fun isReleaseRecognisesBuildTypeCaseInsensitively() {
+        assertTrue(ReleaseVariantMapper.isRelease(variant(buildType = "RELEASE")))
+        assertFalse(ReleaseVariantMapper.isRelease(variant(name = "xDebug", buildType = "debug")))
     }
 }

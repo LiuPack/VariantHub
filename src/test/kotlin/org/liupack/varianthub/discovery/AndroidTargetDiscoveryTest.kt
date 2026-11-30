@@ -25,9 +25,12 @@ class AndroidTargetDiscoveryTest {
         kind: RawModuleKind = RawModuleKind.APPLICATION,
         variants: List<RawVariant> = listOf(variant()),
         buildFolder: File? = File("build/$path"),
+        ideModuleName: String = "szpos-android.${path.removePrefix(":")}",
+        moduleName: String = path.removePrefix(":"),
     ) = RawModule(
         modulePath = path,
-        moduleName = path.removePrefix(":"),
+        moduleName = moduleName,
+        ideModuleName = ideModuleName,
         kind = kind,
         signingConfigNames = emptyList(),
         buildFolder = buildFolder,
@@ -69,6 +72,29 @@ class AndroidTargetDiscoveryTest {
     }
 
     @Test
+    fun dedupesSourceSetModulesByGradlePath() {
+        val result = discover(
+            module(":appPos", ideModuleName = "szpos-android.appPos"),
+            module(":appPos", ideModuleName = "szpos-android.appPos.main"),
+            module(":appPos", ideModuleName = "szpos-android.appPos.androidTest", variants = emptyList()),
+            module(":appPos", ideModuleName = "szpos-android.appPos.unitTest", variants = emptyList()),
+        )
+        assertEquals(1, result.apps.size)
+        assertEquals("appPos", result.apps.single().moduleName)
+        assertEquals(1, result.variantCount)
+    }
+
+    @Test
+    fun prefersModuleWithVariantsWhenDeduping() {
+        val result = discover(
+            module(":appPos", ideModuleName = "szpos-android.appPos", variants = emptyList()),
+            module(":appPos", ideModuleName = "szpos-android.appPos.main"),
+        )
+        assertEquals(1, result.apps.size)
+        assertEquals(1, result.variantCount)
+    }
+
+    @Test
     fun appWithoutReleaseVariantIsExcludedWithWarning() {
         val result = discover(
             module(":appPos"),
@@ -84,7 +110,15 @@ class AndroidTargetDiscoveryTest {
     fun appWithoutBuildFolderIsExcludedWithWarning() {
         val result = discover(module(":appPos", buildFolder = null))
         assertTrue(result.apps.isEmpty())
-        assertEquals(IssueSeverity.WARNING, result.issues.single().severity)
+        assertTrue(result.issues.any { it.severity == IssueSeverity.WARNING })
+    }
+
+    @Test
+    fun addsSyncHintWhenNothingIsBuildable() {
+        val result = discover(module(":appPos", variants = emptyList()))
+        assertTrue(result.apps.isEmpty())
+        assertEquals(2, result.issues.size)
+        assertTrue(result.issues.any { it.message.contains("Sync") })
     }
 
     @Test
@@ -92,6 +126,7 @@ class AndroidTargetDiscoveryTest {
         val raw = RawModule(
             modulePath = ":appPda",
             moduleName = "appPda",
+            ideModuleName = "szpos-android.appPda",
             kind = RawModuleKind.APPLICATION,
             signingConfigNames = listOf("release"),
             buildFolder = File("build/appPda"),
