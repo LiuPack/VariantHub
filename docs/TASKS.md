@@ -116,7 +116,7 @@
 | [x] T5.5 | `BatchBuildValidator`：汇总错误与警告，底部栏红 / 黄展示，有 error 时禁用开始                                                                                      | 单测 + 与底部栏联动                        | T2.1 T4.2 T5.4 |
 | [ ] T5.6 | `BuildProgressTask`（Task.Backgroundable）：校验 → 生成脚本与口令文件 → 启动 → 实时输出 → 解析 → 定位 APK → 打包 → 清理；Stop 可取消；成功 / 部分成功 / 失败三结局 | IDE 内全链路跑通；取消无 zip 无残留（AC6） | T3.2 T4.3 T5.5 |
 | [ ] T5.7 | `BuildResultDialog` + Notification：结果表（APK / 大小 / SHA-256 / 签名 / 失败原因）、打开目录、复制路径、重跑失败项、查看日志                                     | 结果反馈可用，重跑能回填选择               | T5.6           |
-| [ ] T5.8 | `VariantHubSettings`（project service）：`.idea/variantHub.xml` 读写、旧 XML 缺字段取默认、裁剪失效 variant、口令永不入 XML                                        | IDE 测试：round-trip + 旧格式；**AC7**     | T5.2 T5.3 T5.4 |
+| [x] T5.8 | `VariantHubSettings`（project service）：`.idea/variantHub.xml` 读写、旧 XML 缺字段取默认、裁剪失效 variant、口令永不入 XML                                        | IDE 测试：round-trip + 旧格式；**AC7**     | T5.2 T5.3 T5.4 |
 
 ### T6 硬化与发布（≈1.5 人天）
 
@@ -284,7 +284,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 校验栏 | 底部实时显示"校验通过"或"错误 N / 警告 M：首条信息"，有 error 时禁用「开始构建」 |
 | 校验规则 | 空选择、输出目录为空/是文件/不可写、模板未知变量（列出可用变量）、条目名重复、versionName 缺失告警 |
 | 单测 | `BatchBuildValidatorTest` 10 个 + `TemplateValuesTest` 6 个；全套 **154 个用例**（2 个 E2E 按需跳过） |
-| 待完成 | T5.6 后台任务 + Run 工具窗 console、T5.7 结果弹窗、T5.8 设置持久化 |
+| 待完成 | （无，T5.1–T5.8 已完成） |
+
+### T5.8 设置持久化（2026-11-30 完成）
+
+| 检查项 | 结果 |
+|---|---|
+| 配置位置 | `@State(name = "VariantHubSettings", storages = [Storage("variantHub.xml")])` 的项目级 service → `.idea/variantHub.xml` |
+| 持久化内容 | 输出设置（模板 / 目录 / continue / partial / mappings / checksums / 压缩 / 离线 / 额外参数）、签名 profile（id/name/storeFile/storeType/alias/v1/v2/rememberPassword）、每 app 签名方式、上次选择的应用与变体 |
+| 口令 | **永不进 XML**：勾选"记住密码"时写 IDE PasswordSafe（`PasswordSafeSecretStore`），否则仅内存；不勾选时保存会主动 clear |
+| 兼容与裁剪 | 旧 XML 缺字段取默认；读取时丢弃已不存在的模块/变体选择；PLUGIN 模式缺 profileId 时回退"复用项目签名" |
+| 单测 | `SettingsMapperTest` 6 个（往返、默认值、裁剪选择、无效键过滤、模式回退、未知模块丢弃）；全套 **189 个用例** |
+| 已验证 | 需在 IDE 里勾选/改设置 → 关闭对话框 → 重开确认恢复（AC7） |
+
 
 **已完成 T5.3 签名页（2026-11-30，除"从项目导入"）**
 

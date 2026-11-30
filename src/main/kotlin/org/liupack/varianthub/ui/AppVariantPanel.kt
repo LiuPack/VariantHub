@@ -49,6 +49,12 @@ class AppVariantPanel(
 
     fun selectedCount(): Int = tableModel.selectedCount()
 
+    /** 恢复上次选择。 */
+    fun applySelection(tasks: Set<String>) {
+        tableModel.applySelection(tasks)
+        refreshCount()
+    }
+
     private fun createToolbar(): JPanel = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply {
         searchField.emptyText.text = VariantHubBundle.message("ui.search.placeholder")
         searchField.preferredSize = Dimension(220, searchField.preferredSize.height)

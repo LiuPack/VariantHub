@@ -13,6 +13,10 @@ import org.liupack.varianthub.discovery.Issue
 import org.liupack.varianthub.discovery.IssueSeverity
 import org.liupack.varianthub.build.BuildPlanFactory
 import org.liupack.varianthub.build.BuildPlanOutcome
+import org.liupack.varianthub.settings.SettingsMapper
+import org.liupack.varianthub.settings.VariantHubSettings
+import org.liupack.varianthub.signing.PasswordSafeSecretStore
+import org.liupack.varianthub.signing.StoredSecret
 import org.liupack.varianthub.validation.BatchBuildValidator
 import org.liupack.varianthub.validation.ValidationRequest
 import org.liupack.varianthub.validation.ValidationResult
@@ -49,6 +53,8 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
 
     private val settings = BuildOutputSettings(outputDir = defaultOutputDir())
     private val signingSettings = SigningSettings()
+    private val settingsService = VariantHubSettings.getInstance(project)
+    private var restoredSelection: Set<String> = emptySet()
     private val statusLabel = JBLabel()
 
     private var appVariantPanel: AppVariantPanel? = null
@@ -61,8 +67,10 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
     init {
         title = VariantHubBundle.message("dialog.title")
         setSize(960, 680)
+        loadSettings()
         logDiscovery()
         init()
+        appVariantPanel?.applySelection(restoredSelection)
         updateState()
     }
 
@@ -99,6 +107,7 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
     }
 
     override fun doOKAction() {
+        persistSettings()
         val validation = lastValidation ?: return
         if (validation.hasError) return
         val selected = appVariantPanel?.selectedVariants() ?: return
@@ -185,6 +194,43 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         }
         statusLabel.foreground = if (result.hasError) JBColor.RED else JBColor.foreground()
         isOKActionEnabled = !result.hasError && selected.isNotEmpty()
+    }
+
+    override fun doCancelAction() {
+        persistSettings()
+        super.doCancelAction()
+    }
+
+    private fun loadSettings() {
+        val state = settingsService.state
+        SettingsMapper.read(state, discovery, settings, signingSettings)
+        if (state.outputDir.isBlank()) settings.outputDir = defaultOutputDir()
+        restoredSelection = SettingsMapper.selectedTasksFrom(state, discovery)
+        val secretStore = PasswordSafeSecretStore(project.basePath ?: projectName())
+        signingSettings.profiles.filter { it.rememberPassword }.forEach { profile ->
+            runCatching { secretStore.load(profile.id) }
+                .getOrNull()
+                ?.let { signingSettings.passwordByProfile[profile.id] = it }
+        }
+    }
+
+    private fun persistSettings() {
+        runCatching {
+            SettingsMapper.write(
+                state = settingsService.state,
+                output = settings,
+                signing = signingSettings,
+                selectedTasks = appVariantPanel?.selectedRows()?.map { it.key }?.toSet() ?: emptySet(),
+                discovery = discovery,
+            )
+            val secretStore = PasswordSafeSecretStore(project.basePath ?: projectName())
+            signingSettings.profiles.forEach { profile ->
+                val secret = signingSettings.passwordByProfile[profile.id] ?: StoredSecret(null, null)
+                runCatching {
+                    if (profile.rememberPassword) secretStore.save(profile.id, secret) else secretStore.clear(profile.id)
+                }
+            }
+        }
     }
 
     private fun projectName(): String = project.name.ifBlank { "project" }

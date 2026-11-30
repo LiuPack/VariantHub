@@ -84,6 +84,15 @@ class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
         fireTableDataChanged()
     }
 
+    /** 恢复上次选择：只接收仍然存在的变体键。 */
+    fun applySelection(tasks: Set<String>) {
+        selected.clear()
+        allRows.forEach { row ->
+            if (row.key in tasks) selected.add(row.key)
+        }
+        fireTableDataChanged()
+    }
+
     fun selectedCount(): Int = selected.size
 
     fun totalCount(): Int = allRows.size
