@@ -99,6 +99,26 @@ class ApkLocatorTest {
     }
 
     @Test
+    fun scanDoesNotConfuseFlavorBySubstring() {
+        // aliRelease 不能匹配 aliAbcp 目录（"aliabcp" 以 "ali" 开头，但目录段不相等）
+        val build = tmp.newFolder("appPos")
+        val dir = releaseDir(build, "aliAbcp")
+        apk(dir, "v20-szPos-aliAbcp-release.apk")
+        val outcome = locator.locate(variant("aliRelease", listOf("ali"), build))
+        assertTrue("不应匹配 aliAbcp，实际: " + outcome, outcome is ApkLocateOutcome.Missing)
+        assertEquals(ApkLocateFailure.NO_APK_FOUND, (outcome as ApkLocateOutcome.Missing).failure)
+    }
+
+    @Test
+    fun scanMatchesExactFlavorDirectory() {
+        val build = tmp.newFolder("appPos")
+        val dir = releaseDir(build, "ali")
+        apk(dir, "v20-szPos-ali-release.apk")
+        val outcome = locator.locate(variant("aliRelease", listOf("ali"), build))
+        assertTrue(outcome is ApkLocateOutcome.Found)
+    }
+
+    @Test
     fun rejectsUnsignedOnlyOutput() {
         val build = tmp.newFolder("appPos")
         val dir = releaseDir(build, "ali")

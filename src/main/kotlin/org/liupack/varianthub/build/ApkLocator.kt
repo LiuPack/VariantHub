@@ -75,20 +75,27 @@ class ApkLocator {
     }
 
     private fun findViaScan(outputs: Path, variant: ReleaseVariant): List<Path> {
-        val flavorTokens = variant.flavors.map { it.lowercase() }.filter { it.isNotEmpty() }
-        val variantToken = variant.name.lowercase()
+        // 允许的目录段：变体名 / displayName / 各 flavor / flavor 拼接 / buildType —— 必须**完全相等**。
+        // 注意不能用子串："aliAbcp" 包含 "ali"，子串匹配会把别的 flavor 的 APK 认成本变体的。
+        val accepted = LinkedHashSet<String>()
+        // 注意不要把 buildType（release）放进来：它是所有产物都有的公共段，会把任意 release 目录都命中。
+        accepted.add(variant.name.lowercase())
+        accepted.add(variant.displayName.lowercase())
+        variant.flavors.forEach { flavor ->
+            accepted.add(flavor.lowercase())
+        }
+        if (variant.flavors.isNotEmpty()) {
+            accepted.add(variant.flavors.joinToString("").lowercase())
+            accepted.add(variant.flavors.joinToString("-").lowercase())
+        }
+
         val result = mutableListOf<Path>()
         walk(outputs) { candidate ->
             if (candidate.extension.lowercase() != "apk") return@walk
-            // 目录层级形如 outputs/apk/<flavor>/release/<file>，按相对路径的目录段匹配
-            val segments = outputs.relativize(candidate).toString()
-                .replace('\\', '/')
-                .lowercase()
-                .split('/')
-            val matchesFlavor = flavorTokens.isEmpty() ||
-                flavorTokens.any { token -> segments.any { it == token || it.contains(token) } }
-            val matchesVariant = segments.any { it.contains(variantToken) }
-            if (matchesFlavor || matchesVariant) result.add(candidate)
+            val segments = outputs.relativize(candidate)
+                .map { it.toString().lowercase() }
+            val directorySegments = segments.dropLast(1)
+            if (directorySegments.any { it in accepted }) result.add(candidate)
         }
         return result
     }

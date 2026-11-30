@@ -40,7 +40,20 @@ class BuildResultDialog(
         add(JBLabel(summaryText()), BorderLayout.NORTH)
         add(JBScrollPane(JBTable(ArtifactTableModel(outcome.apks))), BorderLayout.CENTER)
         if (outcome.failures.isNotEmpty()) {
-            add(JBLabel(VariantHubBundle.message("result.failures", outcome.failures.joinToString("; "))), BorderLayout.SOUTH)
+            val failuresArea = javax.swing.JTextArea(outcome.failures.joinToString("\n")).apply {
+                isEditable = false
+                lineWrap = true
+                border = null
+            }
+            add(
+                JBScrollPane(failuresArea).apply {
+                    preferredSize = Dimension(880, 90)
+                    border = javax.swing.BorderFactory.createTitledBorder(
+                        VariantHubBundle.message("result.failuresTitle", outcome.failures.size),
+                    )
+                },
+                BorderLayout.SOUTH,
+            )
         }
     }
 
@@ -61,12 +74,25 @@ class BuildResultDialog(
     override fun createActions(): Array<javax.swing.Action> =
         arrayOf(cancelAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("result.close")) })
 
-    private fun summaryText(): String = VariantHubBundle.message(
-        "result.summary",
-        outcome.apks.size,
-        if (outcome.cancelled) VariantHubBundle.message("result.cancelled") else outcome.exitCode.toString(),
-        zipPath?.fileName?.toString() ?: VariantHubBundle.message("result.noZip"),
-    )
+    private fun summaryText(): String {
+        val status = if (outcome.cancelled) {
+            VariantHubBundle.message("result.cancelled")
+        } else {
+            outcome.exitCode.toString()
+        }
+        val zipName = zipPath?.fileName?.toString() ?: VariantHubBundle.message("result.noZip")
+        return if (outcome.failures.isEmpty()) {
+            VariantHubBundle.message("result.summary", outcome.apks.size, status, zipName)
+        } else {
+            VariantHubBundle.message(
+                "result.summaryWithFailures",
+                outcome.apks.size,
+                outcome.failures.size,
+                status,
+                zipName,
+            )
+        }
+    }
 
     private class ArtifactTableModel(private val artifacts: List<ApkArtifact>) : AbstractTableModel() {
         override fun getRowCount(): Int = artifacts.size
