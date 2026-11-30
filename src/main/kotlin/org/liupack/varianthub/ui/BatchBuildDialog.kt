@@ -45,6 +45,7 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
     }
 
     private val settings = BuildOutputSettings(outputDir = defaultOutputDir())
+    private val signingSettings = SigningSettings()
     private val statusLabel = JBLabel()
 
     private var appVariantPanel: AppVariantPanel? = null
@@ -81,7 +82,10 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         outputPanel = outPanel
 
         tabs.addTab(VariantHubBundle.message("ui.tab.appVariants"), appPanel)
-        tabs.addTab(VariantHubBundle.message("ui.tab.signing"), placeholder())
+        val signPanel = SigningPanel(project, discovery, signingSettings) {
+            SwingUtilities.invokeLater { updateState() }
+        }
+        tabs.addTab(VariantHubBundle.message("ui.tab.signing"), signPanel)
         tabs.addTab(VariantHubBundle.message("ui.tab.output"), outPanel)
 
         return JPanel(BorderLayout()).apply {

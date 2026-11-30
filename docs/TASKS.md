@@ -111,7 +111,7 @@
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|----------------|
 | [x] T5.1 | `BatchBuildDialog` 骨架：约 960×680、三页 Tab、底部校验栏、“开始构建”随校验结果启用/禁用                                                                           | 对话框可构造、可正常关闭                   | T0.5           |
 | [x] T5.2 | `AppVariantPanel`：JBTable（✔ / 应用 / 变体 / versionName / 项目已签名 / 签名方式）、搜索框、按 app 全选、已选计数、刷新、空状态与 Sync 提示                      | 可跨 app 多选；AC1 信息完整                | T1.2 T5.1      |
-| [ ] T5.3 | `SigningPanel`：profile 列表增删改复制、表单（keystore 浏览 / 类型 / alias / 双口令 / 记住密码 / v1 v2）、测试签名结果、从项目导入、下方 app → 签名方式表          | 三种模式可配；“测试签名”可用               | T2.2 T2.3 T5.1 |
+| [x] T5.3 | `SigningPanel`：profile 列表增删改复制、表单（keystore 浏览 / 类型 / alias / 双口令 / 记住密码 / v1 v2）、测试签名结果、从项目导入、下方 app → 签名方式表          | 三种模式可配；“测试签名”可用               | T2.2 T2.3 T5.1 |
 | [x] T5.4 | `OutputPanel`：zip 名模板 + 实时预览、条目模板 + 示例、输出目录选择、continue / partial / mappings / checksums / 压缩方式 / 离线 / 额外参数                        | 预览随输入变化，非法模板即时报错           | T4.2 T5.1      |
 | [x] T5.5 | `BatchBuildValidator`：汇总错误与警告，底部栏红 / 黄展示，有 error 时禁用开始                                                                                      | 单测 + 与底部栏联动                        | T2.1 T4.2 T5.4 |
 | [ ] T5.6 | `BuildProgressTask`（Task.Backgroundable）：校验 → 生成脚本与口令文件 → 启动 → 实时输出 → 解析 → 定位 APK → 打包 → 清理；Stop 可取消；成功 / 部分成功 / 失败三结局 | IDE 内全链路跑通；取消无 zip 无残留（AC6） | T3.2 T4.3 T5.5 |
@@ -284,7 +284,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 校验栏 | 底部实时显示"校验通过"或"错误 N / 警告 M：首条信息"，有 error 时禁用「开始构建」 |
 | 校验规则 | 空选择、输出目录为空/是文件/不可写、模板未知变量（列出可用变量）、条目名重复、versionName 缺失告警 |
 | 单测 | `BatchBuildValidatorTest` 10 个 + `TemplateValuesTest` 6 个；全套 **154 个用例**（2 个 E2E 按需跳过） |
-| 待完成 | T5.3 签名页（最大一块）、T5.6 后台任务 + Run 工具窗 console、T5.7 结果弹窗、T5.8 设置持久化 |
+| 待完成 | T5.6 后台任务 + Run 工具窗 console、T5.7 结果弹窗、T5.8 设置持久化 |
+
+**已完成 T5.3 签名页（2026-11-30，除"从项目导入"）**
+
+| 检查项 | 结果 |
+|---|---|
+| profile 管理 | 新增 / 复制 / 删除；左侧列表选中即在右侧编辑，编辑实时写回 |
+| keystore 表单 | 路径 + 浏览、类型（AUTO / JKS / PKCS12）、alias、keystore 口令、key 口令、记住密码、V1/V2 |
+| 测试签名 | 直接调用 `SigningProfileValidator`，成功显示「类型 / 证书 DN / 剩余天数」，失败显示 `SigningFailure` 与详情 |
+| app → 签名方式 | 每 app 三选一（插件注入 profile / 复用项目 release 签名 / 允许未签名），选插件注入时可指定 profile；默认"复用项目签名" |
+| 单测 | `AppSigningTableModelTest` 6 个；全套 **160 个用例**（2 个 E2E 按需跳过） |
+| 待补 | **从项目导入**：需要发现层额外暴露 `IdeSigningConfig` 的 storeFile/alias，计划并入 T6；口令永不导入，只导入路径与 alias |
+
 
 
 
