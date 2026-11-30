@@ -112,8 +112,8 @@
 | [x] T5.1 | `BatchBuildDialog` 骨架：约 960×680、三页 Tab、底部校验栏、“开始构建”随校验结果启用/禁用                                                                           | 对话框可构造、可正常关闭                   | T0.5           |
 | [x] T5.2 | `AppVariantPanel`：JBTable（✔ / 应用 / 变体 / versionName / 项目已签名 / 签名方式）、搜索框、按 app 全选、已选计数、刷新、空状态与 Sync 提示                      | 可跨 app 多选；AC1 信息完整                | T1.2 T5.1      |
 | [ ] T5.3 | `SigningPanel`：profile 列表增删改复制、表单（keystore 浏览 / 类型 / alias / 双口令 / 记住密码 / v1 v2）、测试签名结果、从项目导入、下方 app → 签名方式表          | 三种模式可配；“测试签名”可用               | T2.2 T2.3 T5.1 |
-| [ ] T5.4 | `OutputPanel`：zip 名模板 + 实时预览、条目模板 + 示例、输出目录选择、continue / partial / mappings / checksums / 压缩方式 / 离线 / 额外参数                        | 预览随输入变化，非法模板即时报错           | T4.2 T5.1      |
-| [ ] T5.5 | `BatchBuildValidator`：汇总错误与警告，底部栏红 / 黄展示，有 error 时禁用开始                                                                                      | 单测 + 与底部栏联动                        | T2.1 T4.2 T5.4 |
+| [x] T5.4 | `OutputPanel`：zip 名模板 + 实时预览、条目模板 + 示例、输出目录选择、continue / partial / mappings / checksums / 压缩方式 / 离线 / 额外参数                        | 预览随输入变化，非法模板即时报错           | T4.2 T5.1      |
+| [x] T5.5 | `BatchBuildValidator`：汇总错误与警告，底部栏红 / 黄展示，有 error 时禁用开始                                                                                      | 单测 + 与底部栏联动                        | T2.1 T4.2 T5.4 |
 | [ ] T5.6 | `BuildProgressTask`（Task.Backgroundable）：校验 → 生成脚本与口令文件 → 启动 → 实时输出 → 解析 → 定位 APK → 打包 → 清理；Stop 可取消；成功 / 部分成功 / 失败三结局 | IDE 内全链路跑通；取消无 zip 无残留（AC6） | T3.2 T4.3 T5.5 |
 | [ ] T5.7 | `BuildResultDialog` + Notification：结果表（APK / 大小 / SHA-256 / 签名 / 失败原因）、打开目录、复制路径、重跑失败项、查看日志                                     | 结果反馈可用，重跑能回填选择               | T5.6           |
 | [ ] T5.8 | `VariantHubSettings`（project service）：`.idea/variantHub.xml` 读写、旧 XML 缺字段取默认、裁剪失效 variant、口令永不入 XML                                        | IDE 测试：round-trip + 旧格式；**AC7**     | T5.2 T5.3 T5.4 |
@@ -275,6 +275,17 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 单测 | `AppVariantTableModelTest` 7 个用例（跨 app 选择、过滤后全选、签名列、筛选保持选择、取消勾选） |
 | 已知简化 | "按 app 全选"目前用"先搜索 app 再全选"实现，未做表头分组勾选 |
 | 待验 | 需在 IDE 里点开菜单确认三页签与表格渲染正常 |
+
+**已完成 T5.4 / T5.5（2026-11-30）**
+
+| 检查项 | 结果 |
+|---|---|
+| 输出页 | zip 名模板 + 实时预览、条目模板 + 首条示例、输出目录（默认 `<project>/build/varianthub` + 浏览）、continue / partial / mappings / checksums / 压缩方式 / 离线 / 额外参数 |
+| 校验栏 | 底部实时显示"校验通过"或"错误 N / 警告 M：首条信息"，有 error 时禁用「开始构建」 |
+| 校验规则 | 空选择、输出目录为空/是文件/不可写、模板未知变量（列出可用变量）、条目名重复、versionName 缺失告警 |
+| 单测 | `BatchBuildValidatorTest` 10 个 + `TemplateValuesTest` 6 个；全套 **154 个用例**（2 个 E2E 按需跳过） |
+| 待完成 | T5.3 签名页（最大一块）、T5.6 后台任务 + Run 工具窗 console、T5.7 结果弹窗、T5.8 设置持久化 |
+
 
 
 

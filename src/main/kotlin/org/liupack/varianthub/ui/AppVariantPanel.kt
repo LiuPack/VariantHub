@@ -44,6 +44,9 @@ class AppVariantPanel(
 
     fun selectedRows(): List<VariantRow> = tableModel.selectedRows()
 
+    fun selectedVariants(): List<org.liupack.varianthub.model.ReleaseVariant> =
+        tableModel.selectedRows().map { it.variant }
+
     fun selectedCount(): Int = tableModel.selectedCount()
 
     private fun createToolbar(): JPanel = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply {

@@ -3,16 +3,24 @@ package org.liupack.varianthub.ui
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.ui.JBColor
+import com.intellij.ui.components.JBLabel
 import org.liupack.varianthub.VariantHubBundle
 import org.liupack.varianthub.discovery.AndroidTargetDiscovery
 import org.liupack.varianthub.discovery.DiscoveryResult
 import org.liupack.varianthub.discovery.Issue
 import org.liupack.varianthub.discovery.IssueSeverity
+import org.liupack.varianthub.validation.BatchBuildValidator
+import org.liupack.varianthub.validation.ValidationRequest
+import org.liupack.varianthub.validation.ValidationResult
 import java.awt.BorderLayout
 import java.awt.Dimension
+import java.nio.file.Path
+import java.time.ZonedDateTime
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JTabbedPane
+import javax.swing.SwingUtilities
 
 /**
  * 批量构建对话框：应用与变体 / 签名 / 输出与打包 三页签 + 底部校验栏。
@@ -36,7 +44,15 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         )
     }
 
+    private val settings = BuildOutputSettings(outputDir = defaultOutputDir())
+    private val statusLabel = JBLabel()
+
     private var appVariantPanel: AppVariantPanel? = null
+    private var outputPanel: OutputPanel? = null
+
+    /** 最近一次校验结果，供"开始构建"使用。 */
+    var lastValidation: ValidationResult? = null
+        private set
 
     init {
         title = VariantHubBundle.message("dialog.title")
@@ -48,14 +64,26 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
 
     override fun createCenterPanel(): JComponent {
         val tabs = JTabbedPane()
-        // 面板构造期间 okAction 可能尚未就绪，延后到下一轮 EDT 事件再刷新按钮状态
         val appPanel = AppVariantPanel(discovery) { _, _ ->
-            javax.swing.SwingUtilities.invokeLater { updateState() }
+            SwingUtilities.invokeLater {
+                outputPanel?.updatePreviews()
+                updateState()
+            }
         }
         appVariantPanel = appPanel
+        val outPanel = OutputPanel(
+            project = project,
+            settings = settings,
+            projectName = projectName(),
+            selection = { appVariantPanel?.selectedVariants() ?: emptyList() },
+            onChanged = { SwingUtilities.invokeLater { updateState() } },
+        )
+        outputPanel = outPanel
+
         tabs.addTab(VariantHubBundle.message("ui.tab.appVariants"), appPanel)
         tabs.addTab(VariantHubBundle.message("ui.tab.signing"), placeholder())
-        tabs.addTab(VariantHubBundle.message("ui.tab.output"), placeholder())
+        tabs.addTab(VariantHubBundle.message("ui.tab.output"), outPanel)
+
         return JPanel(BorderLayout()).apply {
             preferredSize = Dimension(940, 620)
             add(tabs, BorderLayout.CENTER)
@@ -67,21 +95,47 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         arrayOf(okAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("ui.startBuild")) }, cancelAction)
 
     private fun createStatusBar(): JPanel = JPanel(BorderLayout()).apply {
-        border = javax.swing.BorderFactory.createEmptyBorder(4, 8, 0, 8)
-        add(
-            com.intellij.ui.components.JBLabel(VariantHubBundle.message("ui.status.hint")),
-            BorderLayout.WEST,
-        )
+        border = javax.swing.BorderFactory.createEmptyBorder(4, 8, 2, 8)
+        add(statusLabel, BorderLayout.WEST)
     }
 
     private fun placeholder(): JComponent = JPanel(BorderLayout()).apply {
         border = javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16)
-        add(com.intellij.ui.components.JBLabel(VariantHubBundle.message("ui.panel.todo")), BorderLayout.NORTH)
+        add(JBLabel(VariantHubBundle.message("ui.panel.todo")), BorderLayout.NORTH)
     }
 
     private fun updateState() {
-        val selected = appVariantPanel?.selectedCount() ?: 0
-        isOKActionEnabled = selected > 0
+        val selected = appVariantPanel?.selectedVariants() ?: emptyList()
+        val result = BatchBuildValidator.validate(
+            ValidationRequest(
+                projectName = projectName(),
+                selected = selected,
+                outputDir = Path.of(settings.outputDir.ifBlank { "" }),
+                zipTemplate = settings.zipNameTemplate,
+                entryTemplate = settings.entryNameTemplate,
+                now = ZonedDateTime.now(),
+            ),
+        )
+        lastValidation = result
+        statusLabel.text = if (result.issues.isEmpty()) {
+            VariantHubBundle.message("ui.status.ok", selected.size)
+        } else {
+            VariantHubBundle.message(
+                "ui.status.issues",
+                result.errorCount,
+                result.warningCount,
+                result.issues.first().message,
+            )
+        }
+        statusLabel.foreground = if (result.hasError) JBColor.RED else JBColor.foreground()
+        isOKActionEnabled = !result.hasError && selected.isNotEmpty()
+    }
+
+    private fun projectName(): String = project.name.ifBlank { "project" }
+
+    private fun defaultOutputDir(): String {
+        val base = project.basePath ?: return ""
+        return Path.of(base, "build", "varianthub").toString()
     }
 
     private fun logDiscovery() {
