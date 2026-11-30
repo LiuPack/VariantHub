@@ -1,0 +1,57 @@
+package org.liupack.varianthub.discovery
+
+import org.liupack.varianthub.model.ReleaseVariant
+
+/**
+ * 纯逻辑映射：模块快照 → release 变体列表。
+ */
+object ReleaseVariantMapper {
+    private const val RELEASE = "release"
+
+    /** 只保留 buildType 为 release 的变体，按名称排序；缺少 buildFolder 时返回空列表。 */
+    fun releaseVariants(raw: RawModule): List<ReleaseVariant> {
+        val buildFolder = raw.buildFolder ?: return emptyList()
+        return raw.variants
+            .filter { it.buildType.equals(RELEASE, ignoreCase = true) }
+            .sortedBy { it.name.lowercase() }
+            .map { toReleaseVariant(raw, it, buildFolder) }
+    }
+
+    private fun toReleaseVariant(raw: RawModule, variant: RawVariant, buildFolder: java.io.File): ReleaseVariant =
+        ReleaseVariant(
+            app = raw.moduleName,
+            name = variant.name,
+            buildType = variant.buildType,
+            flavors = variant.productFlavors,
+            displayName = variant.displayName,
+            assembleTask = assembleTaskPath(raw.modulePath, variant),
+            applicationId = variant.applicationId,
+            versionName = variant.versionName,
+            versionCode = variant.versionCode,
+            signedByProject = variant.signedByProject,
+            buildFolder = buildFolder,
+        )
+
+    /**
+     * 任务路径：优先模型给出的 assembleTaskName，为空时回退 assemble + 首字母大写。
+     * 结果形如 ":appPos:assembleAliAbcpRelease"（根工程模块则为 "assembleXxx"）。
+     */
+    fun assembleTaskPath(modulePath: String, variant: RawVariant): String {
+        val task = variant.assembleTaskName?.takeIf { it.isNotBlank() } ?: fallbackTaskName(variant.name)
+        val path = normalizeModulePath(modulePath)
+        return if (path == ":" || path.isEmpty()) task else "$path:$task"
+    }
+
+    fun fallbackTaskName(variantName: String): String =
+        "assemble" + variantName.replaceFirstChar { it.uppercaseChar() }
+
+    /** 统一成 ":appPos" / ":feature:app" 形式。 */
+    fun normalizeModulePath(modulePath: String): String {
+        val trimmed = modulePath.trim().trimEnd(':')
+        return when {
+            trimmed.isEmpty() -> ":"
+            trimmed.startsWith(":") -> trimmed
+            else -> ":$trimmed"
+        }
+    }
+}
