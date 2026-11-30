@@ -109,8 +109,8 @@
 
 | 任务     | 内容                                                                                                                                                               | 交付 / DoD                                 | 依赖           |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|----------------|
-| [ ] T5.1 | `BatchBuildDialog` 骨架：约 960×680、三页 Tab、底部校验栏、“开始构建”随校验结果启用/禁用                                                                           | 对话框可构造、可正常关闭                   | T0.5           |
-| [ ] T5.2 | `AppVariantPanel`：JBTable（✔ / 应用 / 变体 / versionName / 项目已签名 / 签名方式）、搜索框、按 app 全选、已选计数、刷新、空状态与 Sync 提示                      | 可跨 app 多选；AC1 信息完整                | T1.2 T5.1      |
+| [x] T5.1 | `BatchBuildDialog` 骨架：约 960×680、三页 Tab、底部校验栏、“开始构建”随校验结果启用/禁用                                                                           | 对话框可构造、可正常关闭                   | T0.5           |
+| [x] T5.2 | `AppVariantPanel`：JBTable（✔ / 应用 / 变体 / versionName / 项目已签名 / 签名方式）、搜索框、按 app 全选、已选计数、刷新、空状态与 Sync 提示                      | 可跨 app 多选；AC1 信息完整                | T1.2 T5.1      |
 | [ ] T5.3 | `SigningPanel`：profile 列表增删改复制、表单（keystore 浏览 / 类型 / alias / 双口令 / 记住密码 / v1 v2）、测试签名结果、从项目导入、下方 app → 签名方式表          | 三种模式可配；“测试签名”可用               | T2.2 T2.3 T5.1 |
 | [ ] T5.4 | `OutputPanel`：zip 名模板 + 实时预览、条目模板 + 示例、输出目录选择、continue / partial / mappings / checksums / 压缩方式 / 离线 / 额外参数                        | 预览随输入变化，非法模板即时报错           | T4.2 T5.1      |
 | [ ] T5.5 | `BatchBuildValidator`：汇总错误与警告，底部栏红 / 黄展示，有 error 时禁用开始                                                                                      | 单测 + 与底部栏联动                        | T2.1 T4.2 T5.4 |
@@ -263,6 +263,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 定位策略 | metadata 优先（忽略大小写匹配 variantName、支持 splits 多 element、跳过不存在的 outputFile），失败回退扫描（按相对路径目录段匹配 flavor/variant），`*-unsigned.apk` 默认排除，mtime 早于构建开始 2 分钟标记 stale |
 | 打包策略 | 默认 STORED（预计算 size/CRC），可选 DEFLATED；`.<name>.zip.tmp` + ATOMIC_MOVE（失败降级 REPLACE_EXISTING）；同名未授权时拒绝覆盖；取消即删 tmp |
 | 未完成 | **T4.5** 可选附加项（mappings / SHA256SUMS.txt / build-info.json）按 D7 延后到 T6，UI 开关随 T5.4 |
+
+### T5 交互（进行中）
+
+**已完成 T5.1 / T5.2（2026-11-30）**
+
+| 检查项 | 结果 |
+|---|---|
+| 对话框骨架 | 960×680、三页签（应用与变体 / 签名 / 输出与打包）、底部状态栏、OK=「开始构建」随选中数启用 |
+| 应用与变体表 | 一行一个 release 变体：选择框 / 应用 / 变体 / versionName / 项目已签名 / 签名方式（暂显"待配置"）；搜索、全选、全不选、刷新、已选计数、空状态 |
+| 单测 | `AppVariantTableModelTest` 7 个用例（跨 app 选择、过滤后全选、签名列、筛选保持选择、取消勾选） |
+| 已知简化 | "按 app 全选"目前用"先搜索 app 再全选"实现，未做表头分组勾选 |
+| 待验 | 需在 IDE 里点开菜单确认三页签与表格渲染正常 |
+
 
 
 
