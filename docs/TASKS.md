@@ -69,7 +69,7 @@
 | [x] T1.2 | `SyncedModelDiscovery`：遍历模块 → `GradleAndroidModel.get` → 过滤 `PROJECT_TYPE_APP` → 取 release variant → assemble 任务名（优先 `buildInformation.assembleTaskName`，回退 `assemble + capitalize`）→ applicationId / versionName / isSigned / buildFolder；全部 `com.android.tools.idea.*` 引用收敛到此类 | 在 szpos-android 中列出 appPos / appSelf / appPda 及全部 release variant | T1.1      |
 | [x] T1.3 | 降级与提示：未 Sync / 模型空 → `NO_MODEL` + “请先 Sync Project”；app 无 release variant → 禁用并说明原因                                                                                                                                                                                                     | 空状态与提示可见，不静默降级                                             | T1.1      |
 | [x] T1.4 | 单测：用假适配器覆盖 task 名规则（单维度 / 多维度 / 大小写 / 空名回退）与模块过滤                                                                                                                                                                                                                            | 单测绿                                                                   | T1.2      |
-| [ ] T1.5 | 手工核验 **AC1**：runIde 打开 szpos-android，列表与 Build Variants 面板一致                                                                                                                                                                                                                                  | AC1 通过（截图/记录）                                                    | T1.2 T0.5 |
+| [x] T1.5 | 手工核验 **AC1**：runIde 打开 szpos-android，列表与 Build Variants 面板一致                                                                                                                                                                                                                                  | AC1 通过（截图/记录）                                                    | T1.2 T0.5 |
 
 ### T2 签名链路（≈2 人天）
 
@@ -192,14 +192,14 @@ T6.3 定稿。
 - 在本机 MSYS bash 下用 `./gradlew.bat`；`./gradlew`（sh 脚本）会被 MSYS 参数转换破坏成 `D;/DemoSpace/...`。
 - 原 `.gitignore` 为 CRLF 行尾，导致规则失效、`build/` 被误暂存；已改为 LF 并补 `*.iml`。
 
-### T1 发现层（2026-11-30；T1.5 待人工核验）
+### T1 发现层（2026-11-30 完成；T1.5 通过）
 
 | 检查项                   | 结果                                                                                                                                                                                                                                       |
 |--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `compileKotlin` + `test` | 通过；单测 **19 个全绿**（Mapper 9 / Discovery 6 / 摘要面板 3 / Bundle 1）                                                                                                                                                                 |
 | 平台 API                 | 已用 javap 核实：`Ide*` 模型在 `com.android.tools.idea.gradle.model`（不是 ide.android）；`GradleAndroidModel.get(Module)`；模块 Gradle 路径取 `IdeProjectPath.projectPath`；任务名取 `IdeBuildTasksAndOutputInformation.assembleTaskName` |
 | 隔离面                   | 只有 `SyncedAndroidModelReader` 引用 `com.android.tools.idea.*`，其余发现层为纯 Kotlin，可用假 reader 单测                                                                                                                                 |
-| 未完成                   | **T1.5**：在 szpos-android 中点菜单，核验列表与 Build Variants 一致（`idea.log` 中查 "VariantHub 发现结果" 行）                                                                                                                            |
+| 未完成                   | **T1.5 通过**：3 个 app / 15 个 release 变体，与 Build Variants 一致（`idea.log` 中查 "VariantHub 发现结果" 行）                                                                                                                            |
 
 新增文件（一文件一类型）：`discovery/` 的
 Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule、AndroidModelReader、ReleaseVariantMapper、AndroidTargetDiscovery、SyncedAndroidModelReader；
@@ -214,6 +214,20 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 2. 菜单项显示 `action.batchBuildRelease.text` 原文 —— 平台未按 `<resource-bundle>` 解析 action 的 `text` 属性。已改为在
    `AnAction` 构造参数里传入 bundle 文案，并移除 plugin.xml 上的 text/description。
 3. 顺带改进：模型读取异常现在 `log.error` 记录完整堆栈（此前只显示 message）。
+4. `GradleAndroidModel.getVariants()` 实测**只返回 1 个变体**（当前选中项且为 debug），完整列表在 `IdeAndroidProject.coreVariants`（appPos=12 / appPda=6 / appSelf=12 / library=2）。已改为 coreVariants 优先（`VariantSourceSelector` + 单测）。
+5. IDE 模块名带工程前缀（`szpos-android.appPda`）并拆出 `.main` / `.unitTest` / `.androidTest` 源集模块，共享同一 Gradle 路径 —— 已按路径去重，展示名取路径末段。
+
+**T1.5 通过（2026-11-30 11:20）**：szpos-android 中列出 **3 个 app / 15 个 release 变体**：
+
+| app | release 变体 | versionName |
+|---|---|---|
+| `:appPda` | 3（BankSdk / BocZj / TongYong） | 2.2.6 |
+| `:appPos` | 6（AIshiBie / aliAbcp / aliAbcpShudao / ali / TongYong / wx） | 3.4.36 |
+| `:appSelf` | 6（aliAbcp / ali / aliShudao / aliWx / TongYong / wx） | 3.5.10 |
+
+任务名形如 `:appPos:assembleAliAbcpRelease`，与 Build Variants 面板一致。
+
+**待核实（T2.7）**：三个 app 的变体全部显示"项目已签名"（`isSigned()=true`），而方案 3.2 节称 appPos / appSelf 无 signingConfig —— 需 `apksigner verify` 实测后再定"未签名 / 需注入"的默认提示逻辑。
 
 
 
