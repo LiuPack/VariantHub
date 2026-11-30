@@ -22,6 +22,13 @@ kotlin {
     jvmToolchain(25)
 }
 
+// 可选 E2E：把 -PvhE2e* 转发到测试 JVM（进程环境在 daemon / 配置缓存下不可靠）
+tasks.test {
+    listOf("vhE2eProject", "vhE2eTask", "vhE2eJavaHome", "vhE2eKeystore").forEach { key ->
+        providers.gradleProperty(key).orNull?.let { systemProperty("varianthub.$key", it) }
+    }
+}
+
 intellijPlatform {
     pluginConfiguration {
         ideaVersion {
