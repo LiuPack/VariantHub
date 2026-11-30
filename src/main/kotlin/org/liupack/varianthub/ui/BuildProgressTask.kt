@@ -24,6 +24,7 @@ import org.liupack.varianthub.build.GradleOutputParser
 import org.liupack.varianthub.model.ApkArtifact
 import org.liupack.varianthub.model.BuildOutcome
 import org.liupack.varianthub.model.ReleaseVariant
+import org.liupack.varianthub.packaging.PackingPlanner
 import org.liupack.varianthub.packaging.UniqueNameAllocator
 import org.liupack.varianthub.packaging.ZipExtras
 import org.liupack.varianthub.packaging.ZipEntrySource
@@ -179,9 +180,14 @@ class BuildProgressTask(
         workDir: Path,
         sink: VariantHubConsole,
     ): Path? {
-        if (artifacts.isEmpty() || cancelled || indicator.isCanceled) return null
-        val successful = result == BuildResultKind.SUCCESS
-        if (!successful && !settings.packPartial) {
+        val decision = PackingPlanner.decide(
+            result = result,
+            cancelled = cancelled || indicator.isCanceled,
+            artifactCount = artifacts.size,
+            packPartial = settings.packPartial,
+            plannedZipName = plan.zipName,
+        )
+        if (!decision.shouldPack) {
             sink.println(VariantHubBundle.message("build.skipPacking"))
             return null
         }
@@ -197,11 +203,7 @@ class BuildProgressTask(
             ZipEntrySource(name, artifact.file)
         }.toMutableList()
 
-        val zipName = if (!successful && settings.packPartial) {
-            plan.zipName.removeSuffix(".zip") + "-partial.zip"
-        } else {
-            plan.zipName
-        }
+        val zipName = decision.zipName
 
         // 可选附加项（默认关闭）
         if (settings.includeMappings) {

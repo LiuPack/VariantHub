@@ -64,6 +64,39 @@ class GradleBuildRunnerTest {
     }
 
     @Test
+    fun cancellingKillsRunningProcess() {
+        if (!isWindows) return
+        val dir = tmp.newFolder().toPath()
+        val logFile = dir.resolve("cancel.log")
+        val cancellation = BuildCancellation()
+        val started = System.currentTimeMillis()
+        val canceller = Thread {
+            Thread.sleep(800)
+            cancellation.cancel()
+        }
+        canceller.start()
+
+        // ping 会睡约 29 秒；取消后应很快被杀掉
+        val result = GradleBuildRunner().run(
+            command = GradleCommand(
+                dir,
+                Path.of(System.getenv("ComSpec") ?: "cmd.exe"),
+                listOf("/c", "ping", "-n", "30", "127.0.0.1"),
+            ),
+            logFile = logFile,
+            redactor = Redactor(),
+            cancellation = cancellation,
+            listener = object : BuildOutputListener {},
+        )
+        canceller.join()
+        val elapsed = System.currentTimeMillis() - started
+
+        assertTrue("期望 Completed，实际: " + result, result is BuildRunResult.Completed)
+        assertTrue("应标记为取消", (result as BuildRunResult.Completed).cancelled)
+        assertTrue("取消应在 15 秒内生效，实际 " + elapsed + "ms", elapsed < 15_000)
+    }
+
+    @Test
     fun redactsSecretInLog() {
         val dir = tmp.newFolder().toPath()
         val logFile = dir.resolve("build-redact.log")
