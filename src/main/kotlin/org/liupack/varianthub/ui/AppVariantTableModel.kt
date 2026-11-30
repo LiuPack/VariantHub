@@ -1,0 +1,104 @@
+package org.liupack.varianthub.ui
+
+import com.intellij.openapi.util.text.StringUtil
+import org.liupack.varianthub.model.AppTarget
+import javax.swing.table.AbstractTableModel
+
+/**
+ * 应用与变体表模型：一行 = 一个 release 变体，跨 app 勾选即实现"多选 app + 多选 flavor"。
+ */
+class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
+
+    private val allRows: List<VariantRow> = apps.flatMap { app ->
+        app.variants.map { variant -> VariantRow(app, variant) }
+    }
+    private var visibleRows: List<VariantRow> = allRows
+    private val selected = LinkedHashSet<String>()
+
+    override fun getRowCount(): Int = visibleRows.size
+
+    override fun getColumnCount(): Int = COLUMNS.size
+
+    override fun getColumnName(column: Int): String = COLUMNS[column]
+
+    override fun isCellEditable(rowIndex: Int, columnIndex: Int): Boolean = columnIndex == COLUMN_SELECT
+
+    override fun getColumnClass(columnIndex: Int): Class<*> =
+        if (columnIndex == COLUMN_SELECT) java.lang.Boolean::class.java else String::class.java
+
+    override fun getValueAt(rowIndex: Int, columnIndex: Int): Any {
+        val row = visibleRows[rowIndex]
+        return when (columnIndex) {
+            COLUMN_SELECT -> isSelected(row)
+            COLUMN_APP -> row.variant.app
+            COLUMN_VARIANT -> row.variant.displayName.ifBlank { row.variant.name }
+            COLUMN_VERSION_NAME -> row.variant.versionName
+            COLUMN_SIGNED -> if (row.variant.signedByProject) YES else NO
+            COLUMN_SIGNING -> SIGNING_PENDING
+            else -> ""
+        }
+    }
+
+    override fun setValueAt(value: Any?, rowIndex: Int, columnIndex: Int) {
+        if (columnIndex == COLUMN_SELECT) {
+            setSelected(visibleRows[rowIndex], value == true)
+        }
+    }
+
+    fun isSelected(row: VariantRow): Boolean = row.key in selected
+
+    fun setSelected(row: VariantRow, selectedNow: Boolean) {
+        if (selectedNow) selected.add(row.key) else selected.remove(row.key)
+        fireTableRowsUpdated(indexOf(row), indexOf(row))
+    }
+
+    fun toggle(rowIndex: Int) {
+        val row = visibleRows.getOrNull(rowIndex) ?: return
+        setSelected(row, !isSelected(row))
+    }
+
+    fun selectAllVisible(selectedNow: Boolean) {
+        visibleRows.forEach { row ->
+            if (selectedNow) selected.add(row.key) else selected.remove(row.key)
+        }
+        fireTableDataChanged()
+    }
+
+    /** 搜索：按应用名 / 变体名 / flavor 过滤，忽略大小写。 */
+    fun filter(query: String) {
+        val trimmed = query.trim()
+        visibleRows = if (trimmed.isEmpty()) {
+            allRows
+        } else {
+            allRows.filter { row ->
+                StringUtil.containsIgnoreCase(row.variant.app, trimmed) ||
+                    StringUtil.containsIgnoreCase(row.variant.name, trimmed) ||
+                    StringUtil.containsIgnoreCase(row.variant.displayName, trimmed) ||
+                    row.variant.flavors.any { StringUtil.containsIgnoreCase(it, trimmed) }
+            }
+        }
+        fireTableDataChanged()
+    }
+
+    fun selectedCount(): Int = selected.size
+
+    fun totalCount(): Int = allRows.size
+
+    /** 已选变体（按表内顺序）。 */
+    fun selectedRows(): List<VariantRow> = allRows.filter { isSelected(it) }
+
+    private fun indexOf(row: VariantRow): Int = visibleRows.indexOf(row).takeIf { it >= 0 } ?: 0
+
+    private companion object {
+        const val YES = "是"
+        const val NO = "否"
+        const val SIGNING_PENDING = "待配置"
+        const val COLUMN_SELECT = 0
+        const val COLUMN_APP = 1
+        const val COLUMN_VARIANT = 2
+        const val COLUMN_VERSION_NAME = 3
+        const val COLUMN_SIGNED = 4
+        const val COLUMN_SIGNING = 5
+        val COLUMNS = listOf("选择", "应用", "变体", "versionName", "项目已签名", "签名方式")
+    }
+}

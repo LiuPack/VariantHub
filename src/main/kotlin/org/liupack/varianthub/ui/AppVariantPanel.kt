@@ -1,0 +1,107 @@
+package org.liupack.varianthub.ui
+
+import com.intellij.ui.BooleanTableCellEditor
+import com.intellij.ui.BooleanTableCellRenderer
+import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.components.JBTextField
+import com.intellij.ui.table.JBTable
+import org.liupack.varianthub.VariantHubBundle
+import org.liupack.varianthub.discovery.DiscoveryResult
+import java.awt.BorderLayout
+import java.awt.Dimension
+import java.awt.FlowLayout
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
+import javax.swing.JButton
+import javax.swing.JPanel
+import javax.swing.event.DocumentEvent
+import javax.swing.event.DocumentListener
+
+/**
+ * 应用与变体页：一行一个 release 变体，跨 app 勾选。
+ */
+class AppVariantPanel(
+    discovery: DiscoveryResult,
+    private val onSelectionChanged: (selected: Int, total: Int) -> Unit,
+) : JPanel(BorderLayout()) {
+
+    private val tableModel = AppVariantTableModel(discovery.apps)
+    private val table = JBTable(tableModel)
+    private val countLabel = JBLabel()
+    private val searchField = JBTextField()
+
+    init {
+        add(createToolbar(), BorderLayout.NORTH)
+        if (discovery.apps.isEmpty()) {
+            add(createEmptyState(discovery), BorderLayout.CENTER)
+        } else {
+            configureTable()
+            add(JBScrollPane(table), BorderLayout.CENTER)
+            add(countLabel.apply { border = javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8) }, BorderLayout.SOUTH)
+        }
+        refreshCount()
+    }
+
+    fun selectedRows(): List<VariantRow> = tableModel.selectedRows()
+
+    fun selectedCount(): Int = tableModel.selectedCount()
+
+    private fun createToolbar(): JPanel = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply {
+        searchField.emptyText.text = VariantHubBundle.message("ui.search.placeholder")
+        searchField.preferredSize = Dimension(220, searchField.preferredSize.height)
+        searchField.document.addDocumentListener(object : DocumentListener {
+            override fun insertUpdate(e: DocumentEvent) = applyFilter()
+            override fun removeUpdate(e: DocumentEvent) = applyFilter()
+            override fun changedUpdate(e: DocumentEvent) = applyFilter()
+        })
+        add(searchField)
+        add(JButton(VariantHubBundle.message("ui.action.selectAll")).apply {
+            addActionListener { tableModel.selectAllVisible(true); refreshCount() }
+        })
+        add(JButton(VariantHubBundle.message("ui.action.selectNone")).apply {
+            addActionListener { tableModel.selectAllVisible(false); refreshCount() }
+        })
+        add(JButton(VariantHubBundle.message("ui.action.refresh")).apply {
+            addActionListener { applyFilter(); refreshCount() }
+        })
+    }
+
+    private fun configureTable() {
+        table.rowHeight = 24
+        table.setShowGrid(false)
+        table.intercellSpacing = Dimension(0, 0)
+        val selectColumn = table.columnModel.getColumn(0)
+        selectColumn.maxWidth = 48
+        selectColumn.preferredWidth = 48
+        selectColumn.cellRenderer = BooleanTableCellRenderer()
+        selectColumn.cellEditor = BooleanTableCellEditor()
+        table.addMouseListener(object : MouseAdapter() {
+            override fun mouseClicked(event: MouseEvent) {
+                val row = table.rowAtPoint(event.point)
+                val column = table.columnAtPoint(event.point)
+                if (row >= 0 && column == 0) {
+                    tableModel.toggle(table.convertRowIndexToModel(row))
+                    refreshCount()
+                }
+            }
+        })
+    }
+
+    private fun createEmptyState(discovery: DiscoveryResult): JPanel = JPanel(BorderLayout()).apply {
+        border = javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16)
+        val message = discovery.issues.firstOrNull()?.message
+            ?: VariantHubBundle.message("ui.empty.title")
+        add(JBLabel(message), BorderLayout.NORTH)
+    }
+
+    private fun applyFilter() {
+        tableModel.filter(searchField.text)
+        refreshCount()
+    }
+
+    private fun refreshCount() {
+        countLabel.text = VariantHubBundle.message("ui.selectedCount", tableModel.selectedCount(), tableModel.totalCount())
+        onSelectionChanged(tableModel.selectedCount(), tableModel.totalCount())
+    }
+}

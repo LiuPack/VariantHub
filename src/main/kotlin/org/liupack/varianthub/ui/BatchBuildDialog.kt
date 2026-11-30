@@ -8,14 +8,14 @@ import org.liupack.varianthub.discovery.AndroidTargetDiscovery
 import org.liupack.varianthub.discovery.DiscoveryResult
 import org.liupack.varianthub.discovery.Issue
 import org.liupack.varianthub.discovery.IssueSeverity
-import javax.swing.Action
+import java.awt.BorderLayout
+import java.awt.Dimension
 import javax.swing.JComponent
+import javax.swing.JPanel
+import javax.swing.JTabbedPane
 
 /**
- * 批量构建对话框。
- *
- * T1 阶段：只展示发现结果（应用 / release 变体 / 问题），用于校验与 Build Variants 面板一致；
- * 三页签（应用与变体 / 签名 / 输出与打包）在 T5 实现。
+ * 批量构建对话框：应用与变体 / 签名 / 输出与打包 三页签 + 底部校验栏。
  */
 class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
 
@@ -36,14 +36,54 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         )
     }
 
+    private var appVariantPanel: AppVariantPanel? = null
+
     init {
         title = VariantHubBundle.message("dialog.title")
-        setSize(820, 560)
+        setSize(960, 680)
         logDiscovery()
         init()
+        updateState()
     }
 
-    /** 诊断日志：便于在 idea.log 中核验发现结果与 Build Variants 面板是否一致。 */
+    override fun createCenterPanel(): JComponent {
+        val tabs = JTabbedPane()
+        // 面板构造期间 okAction 可能尚未就绪，延后到下一轮 EDT 事件再刷新按钮状态
+        val appPanel = AppVariantPanel(discovery) { _, _ ->
+            javax.swing.SwingUtilities.invokeLater { updateState() }
+        }
+        appVariantPanel = appPanel
+        tabs.addTab(VariantHubBundle.message("ui.tab.appVariants"), appPanel)
+        tabs.addTab(VariantHubBundle.message("ui.tab.signing"), placeholder())
+        tabs.addTab(VariantHubBundle.message("ui.tab.output"), placeholder())
+        return JPanel(BorderLayout()).apply {
+            preferredSize = Dimension(940, 620)
+            add(tabs, BorderLayout.CENTER)
+            add(createStatusBar(), BorderLayout.SOUTH)
+        }
+    }
+
+    override fun createActions() =
+        arrayOf(okAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("ui.startBuild")) }, cancelAction)
+
+    private fun createStatusBar(): JPanel = JPanel(BorderLayout()).apply {
+        border = javax.swing.BorderFactory.createEmptyBorder(4, 8, 0, 8)
+        add(
+            com.intellij.ui.components.JBLabel(VariantHubBundle.message("ui.status.hint")),
+            BorderLayout.WEST,
+        )
+    }
+
+    private fun placeholder(): JComponent = JPanel(BorderLayout()).apply {
+        border = javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16)
+        add(com.intellij.ui.components.JBLabel(VariantHubBundle.message("ui.panel.todo")), BorderLayout.NORTH)
+    }
+
+    private fun updateState() {
+        val selected = appVariantPanel?.selectedCount() ?: 0
+        isOKActionEnabled = selected > 0
+    }
+
     private fun logDiscovery() {
         log.info(
             "VariantHub 发现结果：${discovery.apps.size} 个应用 / ${discovery.variantCount} 个 release 变体 / " +
@@ -54,8 +94,4 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         }
         discovery.issues.forEach { issue -> log.info("  [${issue.severity}] ${issue.message}") }
     }
-
-    override fun createCenterPanel(): JComponent = DiscoverySummaryPanel(discovery)
-
-    override fun createActions(): Array<Action> = arrayOf(cancelAction)
 }
