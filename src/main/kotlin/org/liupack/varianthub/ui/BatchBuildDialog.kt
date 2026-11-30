@@ -32,7 +32,11 @@ import javax.swing.SwingUtilities
 /**
  * 批量构建对话框：应用与变体 / 签名 / 输出与打包 三页签 + 底部校验栏。
  */
-class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
+class BatchBuildDialog(
+    private val project: Project,
+    /** 结果窗「重跑失败项」传入的预选任务集合。 */
+    private val initialSelection: Set<String> = emptySet(),
+) : DialogWrapper(project) {
 
     private val log = Logger.getInstance(BatchBuildDialog::class.java)
 
@@ -149,7 +153,9 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
                     selectedVariants = selected,
                     settings = settings,
                     gradleRoot = Path.of(project.basePath ?: "."),
-                    onFinished = { outcome, zipPath -> BuildResultDialog(project, outcome, zipPath).show() },
+                    onFinished = { outcome, zipPath ->
+                        BuildResultDialog(project, outcome, zipPath) { failed -> rerunFailed(failed) }.show()
+                    },
                 ).queue()
             }
         }
@@ -196,6 +202,12 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         isOKActionEnabled = !result.hasError && selected.isNotEmpty()
     }
 
+    /** 只重跑失败项：带着失败任务集合重新打开对话框。 */
+    private fun rerunFailed(failedTasks: Set<String>) {
+        if (failedTasks.isEmpty()) return
+        BatchBuildDialog(project, initialSelection = failedTasks).show()
+    }
+
     override fun doCancelAction() {
         persistSettings()
         super.doCancelAction()
@@ -205,7 +217,11 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
         val state = settingsService.state
         SettingsMapper.read(state, discovery, settings, signingSettings)
         if (state.outputDir.isBlank()) settings.outputDir = defaultOutputDir()
-        restoredSelection = SettingsMapper.selectedTasksFrom(state, discovery)
+        restoredSelection = if (initialSelection.isNotEmpty()) {
+            initialSelection
+        } else {
+            SettingsMapper.selectedTasksFrom(state, discovery)
+        }
         val secretStore = PasswordSafeSecretStore(project.basePath ?: projectName())
         signingSettings.profiles.filter { it.rememberPassword }.forEach { profile ->
             runCatching { secretStore.load(profile.id) }

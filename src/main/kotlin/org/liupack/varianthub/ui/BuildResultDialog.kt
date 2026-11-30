@@ -27,7 +27,11 @@ class BuildResultDialog(
     private val project: Project,
     private val outcome: BuildOutcome,
     private val zipPath: Path?,
+    private val onRerunFailed: ((Set<String>) -> Unit)? = null,
 ) : DialogWrapper(project) {
+
+    private val failedTasks: Set<String> =
+        outcome.taskResults.filterValues { it == org.liupack.varianthub.model.TaskState.FAILED }.keys
 
     init {
         title = VariantHubBundle.message("result.title")
@@ -58,6 +62,14 @@ class BuildResultDialog(
     }
 
     override fun createSouthPanel(): JComponent? = JPanel(FlowLayout(FlowLayout.RIGHT, 6, 4)).apply {
+        if (onRerunFailed != null && failedTasks.isNotEmpty()) {
+            add(JButton(VariantHubBundle.message("result.rerunFailed", failedTasks.size)).apply {
+                addActionListener {
+                    close(OK_EXIT_CODE)
+                    onRerunFailed.invoke(failedTasks)
+                }
+            })
+        }
         zipPath?.let { zip ->
             add(JButton(VariantHubBundle.message("result.openZipDir")).apply {
                 addActionListener { ShowFilePathAction.openFile(zip.toFile()) }
