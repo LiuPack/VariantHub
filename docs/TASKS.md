@@ -102,7 +102,7 @@
 | [x] T4.2 | `NameTemplate`：zip 变量集（projectName / version / buildType / 日期时间 / count）与条目变量集（app / modulePath / variant / flavors / buildType / versionName / versionCode / applicationId / index）、未知变量报错并列出可用变量、非法字符清洗、Windows 保留名、长度、末尾点空格、大小写不敏感去重（-2）、`{version}` 不一致时 multi、缺 `.zip` 自动补 | 单测全覆盖（AC4 前置）                                         | T0.4      |
 | [x] T4.3 | `ZipPackager`：STORED / DEFLATED、平铺或按 app 分目录、字节级进度回调、取消即删 tmp、`.<name>.zip.tmp` + 原子 move（失败降级）、同名覆盖确认                                                                                                                                                                                                             | 单测：空列表 / 重复条目 / 中文名 / 取消清理 / 原子替换降级     | T4.2      |
 | [x] T4.4 | `ApkArtifact` 组装 + 流式 SHA-256 + 大小 / 签名状态 / 来源（metadata 或 scan）                                                                                                                                                                                                                                                                           | 单测：哈希与大小正确                                           | T4.1      |
-| [ ] T4.5 | （可选，默认关闭）mappings / SHA256SUMS.txt / build-info.json 写入 zip                                                                                                                                                                                                                                                                                   | 单测：勾选后条目存在且不含任何口令                             | T4.3      |
+| [x] T4.5 | （可选，默认关闭）mappings / SHA256SUMS.txt / build-info.json 写入 zip                                                                                                                                                                                                                                                                                   | 单测：勾选后条目存在且不含任何口令                             | T4.3      |
 | [x] T4.6 | 手工验证 **AC4**：zip 名与预览一致、条目名符合模板、无重复、无临时文件                                                                                                                                                                                                                                                                                   | AC4 通过                                                       | T4.3 T4.4 |
 
 ### T5 交互与设置（≈2.5 人天）
@@ -296,6 +296,27 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 兼容与裁剪 | 旧 XML 缺字段取默认；读取时丢弃已不存在的模块/变体选择；PLUGIN 模式缺 profileId 时回退"复用项目签名" |
 | 单测 | `SettingsMapperTest` 6 个（往返、默认值、裁剪选择、无效键过滤、模式回退、未知模块丢弃）；全套 **189 个用例** |
 | 已验证 | 需在 IDE 里勾选/改设置 → 关闭对话框 → 重开确认恢复（AC7） |
+
+### T6 硬化与发布（进行中，2026-12-01）
+
+| 项 | 状态 |
+|---|---|
+| 从项目导入签名配置 | ✅ 完成（发现层读 IdeSigningConfig 的路径/alias，不含口令） |
+| 结果窗「重跑失败项」 | ✅ 完成 |
+| T4.5 附加项（mappings / SHA256SUMS / build-info） | ✅ 完成 |
+| 取消路径 | ✅ 自动化：真实进程 800ms 后取消，断言 15s 内结束且 cancelled=true |
+| 打包决策 | ✅ 抽为 `PackingPlanner` 纯逻辑（失败严格/partial/取消/无产物） |
+| 泄漏检查（日志 / 临时目录） | ✅ 已查：日志 0 口令命中、无残留临时目录；settings XML 待新构建后再查 |
+| README / CHANGELOG | ✅ 完成 |
+| `buildPlugin` | ✅ 产物 `VariantHub-1.0.0-SNAPSHOT.zip`（336 KB） |
+| `verifyPlugin`（AC8） | ⏸ 待确认（首次需下载约 1.4GB IDE 安装包） |
+| E2E 矩阵剩余项（`--offline`、中文路径、partial 勾选对比） | ⏸ 需真实工程手工跑 |
+| 版本升 1.0.0 + 正式产物 | ⏸ 待确认 |
+
+**当前测试总量**：33 个测试类 / **210 个用例**（2 个 E2E 按需跳过），0 失败。
+
+**已知待办**：`.idea/variantHub.xml` 尚未生成（那两次构建发生在 T5.8 编译前），AC7 需用最新构建打开一次对话框后核验。
+
 
 
 **已完成 T5.3 签名页（2026-11-30，除"从项目导入"）**
