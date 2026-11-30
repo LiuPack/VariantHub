@@ -21,7 +21,11 @@ class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
 
     override fun getColumnName(column: Int): String = COLUMNS[column]
 
-    override fun isCellEditable(rowIndex: Int, columnIndex: Int): Boolean = columnIndex == COLUMN_SELECT
+    /**
+     * 选择列**不用** JTable 编辑器：否则左键会先被 `BooleanTableCellEditor` 翻转一次、
+     * 再被面板的点击处理器翻转一次，等于没变（只有右键生效）。改为由 [AppVariantPanel] 统一处理点击。
+     */
+    override fun isCellEditable(rowIndex: Int, columnIndex: Int): Boolean = false
 
     override fun getColumnClass(columnIndex: Int): Class<*> =
         if (columnIndex == COLUMN_SELECT) java.lang.Boolean::class.java else String::class.java

@@ -1,6 +1,5 @@
 package org.liupack.varianthub.ui
 
-import com.intellij.ui.BooleanTableCellEditor
 import com.intellij.ui.BooleanTableCellRenderer
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
@@ -75,16 +74,10 @@ class AppVariantPanel(
         selectColumn.maxWidth = 48
         selectColumn.preferredWidth = 48
         selectColumn.cellRenderer = BooleanTableCellRenderer()
-        selectColumn.cellEditor = BooleanTableCellEditor()
+        // 只用鼠标左键翻转（列本身不可编辑，避免编辑器再翻转一次）
         table.addMouseListener(object : MouseAdapter() {
-            override fun mouseClicked(event: MouseEvent) {
-                val row = table.rowAtPoint(event.point)
-                val column = table.columnAtPoint(event.point)
-                if (row >= 0 && column == 0) {
-                    tableModel.toggle(table.convertRowIndexToModel(row))
-                    refreshCount()
-                }
-            }
+            override fun mousePressed(event: MouseEvent) = toggleIfSelectColumn(event)
+            override fun mouseClicked(event: MouseEvent) = toggleIfSelectColumn(event)
         })
     }
 
@@ -93,6 +86,16 @@ class AppVariantPanel(
         val message = discovery.issues.firstOrNull()?.message
             ?: VariantHubBundle.message("ui.empty.title")
         add(JBLabel(message), BorderLayout.NORTH)
+    }
+
+    private fun toggleIfSelectColumn(event: MouseEvent) {
+        if (!javax.swing.SwingUtilities.isLeftMouseButton(event)) return
+        val row = table.rowAtPoint(event.point)
+        val column = table.columnAtPoint(event.point)
+        if (row >= 0 && column == 0) {
+            tableModel.toggle(table.convertRowIndexToModel(row))
+            refreshCount()
+        }
     }
 
     private fun applyFilter() {
