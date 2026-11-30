@@ -75,12 +75,12 @@
 
 | 任务     | 内容                                                                                                                                                                                          | 交付 / DoD                                                       | 依赖           |
 |----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|----------------|
-| [ ] T2.1 | 补全 SigningProfile（storeFile / storeType / keyAlias / v1 / v2 / rememberPassword）+ SigningChoice 三态（PLUGIN / PROJECT / UNSIGNED）+ 每 app 映射                                          | 模型定稿并编译通过                                               | T0.4           |
-| [ ] T2.2 | `SecretStore`：接口 + 内存实现 + PasswordSafe 生产实现（store/key 两条 `CredentialAttributes`，service 名含 projectPath 与 profileId）                                                        | 单测覆盖内存实现读写 / 缺失 / 清理                               | T2.1           |
-| [ ] T2.3 | `SigningProfileValidator`：文件存在可读 → KeyStore 类型（AUTO 先 JKS 后 PKCS12）→ load 验 storePassword → `containsAlias` → `getKey` 验 keyPassword → 证书有效期告警；输出 DN / 有效期 / 算法 | 单测：正确 / 错口令 / 错 alias / 文件缺失                        | T2.1           |
-| [ ] T2.4 | 测试用 keystore fixture（`src/test/resources/keystore/test-release.jks`，非生产口令）                                                                                                         | fixture 可用，T2.3 用例全绿                                      | T2.3           |
-| [ ] T2.5 | `InitScriptGenerator`：脚本**不含任何口令**、按 modulePath 白名单注入、路径与特殊字符转义、v1/v2 `hasProperty` 兼容分支（AGP 9）、覆盖 flavor 选项、try/catch 明确报错                        | 单测：脚本不含口令（AC5 片段）；含空格 / 中文 / 引号路径转义正确 | T2.1           |
-| [ ] T2.6 | secrets 文件生命周期：独立临时目录、`secrets.properties`、权限尽量 600、finally + shutdown hook 删除、口令登记到 `Redactor`                                                                   | 单测：正常 / 异常路径都删除；脱敏生效                            | T2.2 T2.5      |
+| [x] T2.1 | 补全 SigningProfile（storeFile / storeType / keyAlias / v1 / v2 / rememberPassword）+ SigningChoice 三态（PLUGIN / PROJECT / UNSIGNED）+ 每 app 映射                                          | 模型定稿并编译通过                                               | T0.4           |
+| [x] T2.2 | `SecretStore`：接口 + 内存实现 + PasswordSafe 生产实现（store/key 两条 `CredentialAttributes`，service 名含 projectPath 与 profileId）                                                        | 单测覆盖内存实现读写 / 缺失 / 清理                               | T2.1           |
+| [x] T2.3 | `SigningProfileValidator`：文件存在可读 → KeyStore 类型（AUTO 先 JKS 后 PKCS12）→ load 验 storePassword → `containsAlias` → `getKey` 验 keyPassword → 证书有效期告警；输出 DN / 有效期 / 算法 | 单测：正确 / 错口令 / 错 alias / 文件缺失                        | T2.1           |
+| [x] T2.4 | 测试用 keystore fixture（`src/test/resources/keystore/test-release.jks`，非生产口令）                                                                                                         | fixture 可用，T2.3 用例全绿                                      | T2.3           |
+| [x] T2.5 | `InitScriptGenerator`：脚本**不含任何口令**、按 modulePath 白名单注入、路径与特殊字符转义、v1/v2 `hasProperty` 兼容分支（AGP 9）、覆盖 flavor 选项、try/catch 明确报错                        | 单测：脚本不含口令（AC5 片段）；含空格 / 中文 / 引号路径转义正确 | T2.1           |
+| [x] T2.6 | secrets 文件生命周期：独立临时目录、`secrets.properties`、权限尽量 600、finally + shutdown hook 删除、口令登记到 `Redactor`                                                                   | 单测：正常 / 异常路径都删除；脱敏生效                            | T2.2 T2.5      |
 | [ ] T2.7 | 手工验证 **AC3（appPos 部分）**：注入签名构建出 APK，`apksigner verify --print-certs` 证书与 keystore 一致                                                                                    | AC3 前半通过                                                     | T2.5 T2.6 T3.2 |
 
 ### T3 构建执行（≈2 人天）
@@ -228,6 +228,20 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 任务名形如 `:appPos:assembleAliAbcpRelease`，与 Build Variants 面板一致。
 
 **待核实（T2.7）**：三个 app 的变体全部显示"项目已签名"（`isSigned()=true`），而方案 3.2 节称 appPos / appSelf 无 signingConfig —— 需 `apksigner verify` 实测后再定"未签名 / 需注入"的默认提示逻辑。
+
+### T2 签名链路（2026-11-30；T2.7 待 T3.2 后合验）
+
+| 检查项 | 结果 |
+|---|---|
+| `compileKotlin` + `test` | 通过；**62 个单测全绿**（validator 11 / init script 7 / secrets 文件 3 / redactor 5 / path 4 / 内存 SecretStore 5 / 其余为 T0–T1 用例） |
+| keystore fixture | `src/test/resources/keystore/vh-test.jks`（JKS，alias `vh-test`，测试口令，非生产） |
+| 口令泄漏面 | `SigningInjection` 数据结构**没有口令字段**；init 脚本只引用 `-Pvh.secretsFile` 与 `getProperty`；`SecretsFile` 关闭即删文件与目录并注销 shutdown hook |
+| 待完成 | **T2.7**：注入签名后构建出 APK 并用 `apksigner verify` 核对——需要 T3.2 的构建执行器 |
+
+**实测学到**：JDK 25 的 `PKCS12` KeyStore **可以直接读 JKS**（双格式兼容），所以"显式 PKCS12 + .jks"也会校验通过；已用测试锁住该行为，避免误判为 bug。
+
+**进度**：T2.1 – T2.6 已完成；T2.7 依赖 T3.2，T3 完成后立刻补做。
+
 
 
 
