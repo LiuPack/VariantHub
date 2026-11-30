@@ -5,8 +5,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.liupack.varianthub.util.Redactor
 import java.io.ByteArrayInputStream
+import java.nio.charset.Charset
 
 class BuildOutputPumpTest {
+
+    private val gbk = Charset.forName("GBK")
 
     @Test
     fun mergesBothStreamsAndRedacts() {
@@ -43,5 +46,48 @@ class BuildOutputPumpTest {
             Redactor(),
         ) { lines += it }
         assertTrue(lines.isEmpty())
+    }
+
+    @Test
+    fun decodesGbkChineseOutput() {
+        val lines = mutableListOf<String>()
+        val text = "VariantHub: 已为 :appPos 注入签名\n"
+        BuildOutputPump.pump(
+            listOf(ByteArrayInputStream(text.toByteArray(gbk))),
+            Redactor(),
+            LineDecoder(gbk),
+        ) { lines += it }
+        assertEquals(listOf("VariantHub: 已为 :appPos 注入签名"), lines.toList())
+    }
+
+    @Test
+    fun decodesUtf8ChineseOutput() {
+        val lines = mutableListOf<String>()
+        BuildOutputPump.pump(
+            listOf(ByteArrayInputStream("中文任务\n".toByteArray(Charsets.UTF_8))),
+            Redactor(),
+            LineDecoder(gbk),
+        ) { lines += it }
+        assertEquals(listOf("中文任务"), lines.toList())
+    }
+
+    @Test
+    fun handlesCrLfLineEndings() {
+        val lines = mutableListOf<String>()
+        BuildOutputPump.pump(
+            listOf(ByteArrayInputStream("first\r\nsecond\r\n".toByteArray())),
+            Redactor(),
+        ) { lines += it }
+        assertEquals(listOf("first", "second"), lines.toList())
+    }
+
+    @Test
+    fun emitsTrailingLineWithoutNewline() {
+        val lines = mutableListOf<String>()
+        BuildOutputPump.pump(
+            listOf(ByteArrayInputStream("no-newline".toByteArray())),
+            Redactor(),
+        ) { lines += it }
+        assertEquals(listOf("no-newline"), lines.toList())
     }
 }

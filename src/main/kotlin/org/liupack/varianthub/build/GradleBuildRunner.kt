@@ -62,7 +62,7 @@ class GradleBuildRunner {
         }
 
         try {
-            BuildOutputPump.pump(listOf(process.inputStream, process.errorStream), redactor, sink)
+            BuildOutputPump.pump(listOf(process.inputStream, process.errorStream), redactor, LineDecoder(), sink)
             val exitCode = process.waitFor()
             val cancelled = cancellation.isCancelled
             listener.onFinished(exitCode, cancelled)
