@@ -1,0 +1,101 @@
+package org.liupack.varianthub.ui
+
+import com.intellij.ide.actions.ShowFilePathAction
+import com.intellij.openapi.ide.CopyPasteManager
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.table.JBTable
+import org.liupack.varianthub.VariantHubBundle
+import org.liupack.varianthub.model.ApkArtifact
+import org.liupack.varianthub.model.BuildOutcome
+import java.awt.BorderLayout
+import java.awt.Dimension
+import java.awt.FlowLayout
+import java.awt.datatransfer.StringSelection
+import java.nio.file.Path
+import javax.swing.JButton
+import javax.swing.JComponent
+import javax.swing.JPanel
+import javax.swing.table.AbstractTableModel
+
+/**
+ * 构建结果弹窗：APK 列表、失败项、zip 与日志路径。
+ */
+class BuildResultDialog(
+    private val project: Project,
+    private val outcome: BuildOutcome,
+    private val zipPath: Path?,
+) : DialogWrapper(project) {
+
+    init {
+        title = VariantHubBundle.message("result.title")
+        setSize(900, 520)
+        init()
+    }
+
+    override fun createCenterPanel(): JComponent = JPanel(BorderLayout()).apply {
+        preferredSize = Dimension(880, 460)
+        add(JBLabel(summaryText()), BorderLayout.NORTH)
+        add(JBScrollPane(JBTable(ArtifactTableModel(outcome.apks))), BorderLayout.CENTER)
+        if (outcome.failures.isNotEmpty()) {
+            add(JBLabel(VariantHubBundle.message("result.failures", outcome.failures.joinToString("; "))), BorderLayout.SOUTH)
+        }
+    }
+
+    override fun createSouthPanel(): JComponent? = JPanel(FlowLayout(FlowLayout.RIGHT, 6, 4)).apply {
+        zipPath?.let { zip ->
+            add(JButton(VariantHubBundle.message("result.openZipDir")).apply {
+                addActionListener { ShowFilePathAction.openFile(zip.toFile()) }
+            })
+            add(JButton(VariantHubBundle.message("result.copyZipPath")).apply {
+                addActionListener { CopyPasteManager.getInstance().setContents(StringSelection(zip.toString())) }
+            })
+        }
+        add(JButton(VariantHubBundle.message("result.openLog")).apply {
+            addActionListener { ShowFilePathAction.openFile(outcome.logFile.toFile()) }
+        })
+    }
+
+    override fun createActions(): Array<javax.swing.Action> =
+        arrayOf(cancelAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("result.close")) })
+
+    private fun summaryText(): String = VariantHubBundle.message(
+        "result.summary",
+        outcome.apks.size,
+        if (outcome.cancelled) VariantHubBundle.message("result.cancelled") else outcome.exitCode.toString(),
+        zipPath?.fileName?.toString() ?: VariantHubBundle.message("result.noZip"),
+    )
+
+    private class ArtifactTableModel(private val artifacts: List<ApkArtifact>) : AbstractTableModel() {
+        override fun getRowCount(): Int = artifacts.size
+
+        override fun getColumnCount(): Int = COLUMNS.size
+
+        override fun getColumnName(column: Int): String = COLUMNS[column]
+
+        override fun getValueAt(rowIndex: Int, columnIndex: Int): Any {
+            val artifact = artifacts[rowIndex]
+            return when (columnIndex) {
+                0 -> artifact.app
+                1 -> artifact.variant
+                2 -> artifact.file.fileName.toString()
+                3 -> formatSize(artifact.bytes)
+                4 -> artifact.sha256.take(16) + "…"
+                5 -> if (artifact.signed) "已签名" else "未签名"
+                else -> ""
+            }
+        }
+
+        private fun formatSize(bytes: Long): String = when {
+            bytes >= 1024 * 1024 -> String.format("%.1f MB", bytes / 1024.0 / 1024.0)
+            bytes >= 1024 -> String.format("%.1f KB", bytes / 1024.0)
+            else -> "$bytes B"
+        }
+
+        private companion object {
+            val COLUMNS = listOf("应用", "变体", "APK", "大小", "SHA-256", "签名")
+        }
+    }
+}

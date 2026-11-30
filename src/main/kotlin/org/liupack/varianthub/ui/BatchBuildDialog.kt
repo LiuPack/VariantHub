@@ -3,6 +3,7 @@ package org.liupack.varianthub.ui
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.openapi.ui.Messages
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import org.liupack.varianthub.VariantHubBundle
@@ -10,6 +11,8 @@ import org.liupack.varianthub.discovery.AndroidTargetDiscovery
 import org.liupack.varianthub.discovery.DiscoveryResult
 import org.liupack.varianthub.discovery.Issue
 import org.liupack.varianthub.discovery.IssueSeverity
+import org.liupack.varianthub.build.BuildPlanFactory
+import org.liupack.varianthub.build.BuildPlanOutcome
 import org.liupack.varianthub.validation.BatchBuildValidator
 import org.liupack.varianthub.validation.ValidationRequest
 import org.liupack.varianthub.validation.ValidationResult
@@ -92,6 +95,54 @@ class BatchBuildDialog(private val project: Project) : DialogWrapper(project) {
             preferredSize = Dimension(940, 620)
             add(tabs, BorderLayout.CENTER)
             add(createStatusBar(), BorderLayout.SOUTH)
+        }
+    }
+
+    override fun doOKAction() {
+        val validation = lastValidation ?: return
+        if (validation.hasError) return
+        val selected = appVariantPanel?.selectedVariants() ?: return
+        val planOutcome = BuildPlanFactory.create(
+            projectName = projectName(),
+            selected = selected,
+            choices = signingSettings.choiceByModule,
+            profiles = signingSettings.profiles,
+            passwords = signingSettings.passwordByProfile,
+            baseDir = project.basePath?.let { java.io.File(it) },
+            zipTemplate = settings.zipNameTemplate,
+            entryTemplate = settings.entryNameTemplate,
+            now = ZonedDateTime.now(),
+        )
+        when (planOutcome) {
+            is BuildPlanOutcome.Rejected -> {
+                Messages.showErrorDialog(
+                    project,
+                    planOutcome.issues.joinToString("\n") { it.message },
+                    VariantHubBundle.message("build.planRejected"),
+                )
+            }
+            is BuildPlanOutcome.Ready -> {
+                val plan = planOutcome.plan
+                val target = Path.of(settings.outputDir).resolve(plan.zipName)
+                if (java.nio.file.Files.exists(target)) {
+                    val overwrite = Messages.showYesNoDialog(
+                        project,
+                        VariantHubBundle.message("build.zipExists", plan.zipName),
+                        VariantHubBundle.message("build.title"),
+                        Messages.getQuestionIcon(),
+                    )
+                    if (overwrite != Messages.YES) return
+                }
+                close(OK_EXIT_CODE)
+                BuildProgressTask(
+                    project = project,
+                    plan = plan,
+                    selectedVariants = selected,
+                    settings = settings,
+                    gradleRoot = Path.of(project.basePath ?: "."),
+                    onFinished = { outcome, zipPath -> BuildResultDialog(project, outcome, zipPath).show() },
+                ).queue()
+            }
         }
     }
 

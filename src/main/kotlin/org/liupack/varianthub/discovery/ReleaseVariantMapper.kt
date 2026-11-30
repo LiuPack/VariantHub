@@ -38,6 +38,7 @@ object ReleaseVariantMapper {
             versionCode = variant.versionCode,
             signedByProject = variant.signedByProject,
             buildFolder = buildFolder,
+            modulePath = raw.modulePath,
         )
 
     /**

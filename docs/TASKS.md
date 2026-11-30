@@ -89,7 +89,7 @@
 |----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|----------------|
 | [x] T3.1 | `GradleCommandBuilder`：wrapper 探测（Windows `gradlew.bat`，缺失报错不猜）、Gradle 根目录定位、固定参数 `--console=plain --no-configuration-cache`、`--continue` / `--offline` 开关、`-I` init 脚本、`-Pvh.secretsFile`、任务去重排序、额外参数白名单（拒收 password 类） | 单测：命令数组无口令、顺序与去重正确、缺 wrapper 报错 | T0.4           |
 | [x] T3.2 | `GradleBuildRunner`：ProcessBuilder 启动、工作目录 = Gradle 根、流式读 stdout/stderr、逐行回调（脱敏后同时进 console 与日志）、退出码与取消状态机、取消 = destroy 进程树并等待                                                                                             | 单测（假进程）+ 手工：成功 / 失败 / 取消              | T3.1 T2.6      |
-| [ ] T3.3 | Console 接入：Run 工具窗 “VariantHub” Tab + 日志文件 `build/varianthub/logs/build-<timestamp>.log`                                                                                                                                                                         | 输出实时可见，日志文件生成                            | T3.2           |
+| [x] T3.3 | Console 接入：Run 工具窗 “VariantHub” Tab + 日志文件 `build/varianthub/logs/build-<timestamp>.log`                                                                                                                                                                         | 输出实时可见，日志文件生成                            | T3.2           |
 | [x] T3.4 | `GradleOutputParser`：`> Task :x:assembleY` 状态（SUCCESS / FAILED / UP-TO-DATE / SKIPPED / FROM-CACHE）、BUILD SUCCESSFUL / FAILED、`--continue` 多失败、Windows 换行、空输出                                                                                             | 单测覆盖多种日志样本                                  | T0.4           |
 | [x] T3.5 | 项目级单实例锁 + 并发启动拒绝提示（禁用“开始构建”）                                                                                                                                                                                                                        | 第二次启动被拒并给出提示                              | T3.2           |
 | [ ] T3.6 | 手工验证 **AC2** 与 **AC9（前半）**：appPos:aliAbcp + appPda:TongYong + appSelf:ali 一条命令成功；故意制造一个失败确认其余继续且被准确标记                                                                                                                                 | 日志中任务路径与数量同 UI 预览一致                    | T3.1 T3.2 T2.7 |
@@ -296,6 +296,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | app → 签名方式 | 每 app 三选一（插件注入 profile / 复用项目 release 签名 / 允许未签名），选插件注入时可指定 profile；默认"复用项目签名" |
 | 单测 | `AppSigningTableModelTest` 6 个；全套 **160 个用例**（2 个 E2E 按需跳过） |
 | 待补 | **从项目导入**：需要发现层额外暴露 `IdeSigningConfig` 的 storeFile/alias，计划并入 T6；口令永不导入，只导入路径与 alias |
+
+**T5.6 / T3.3 实现完成（2026-11-30，待 IDE 验证）**
+
+| 检查项 | 结果 |
+|---|---|
+| 构建计划 | `BuildPlanFactory` 纯逻辑：任务去重排序、按模块生成签名注入、secrets 键值、zip 名与唯一条目名；缺 profile / alias / 口令时给出可操作错误 |
+| 后台任务 | `BuildProgressTask`：临时 init 脚本 + secrets 文件 → `GradleCommandBuilder` → `GradleBuildRunner`（输出脱敏、可取消）→ `GradleOutputParser` → `ApkLocator` + `ApkArtifactFactory` → `ZipPackager`（失败未勾 partial 则不打包）→ finally 清理 + 释放锁 |
+| Run 工具窗 | `VariantHubConsole`（`ConsoleViewImpl` + `DefaultRunExecutor`）挂到 Run 标签，逐行输出 |
+| 并发保护 | `BuildLockRegistry` 项目级锁，重复启动提示"已有构建在运行" |
+| 结果反馈 | `BuildResultDialog`（APK 表：应用/变体/文件名/大小/SHA-256/签名 + 打开目录、复制路径、查看日志）+ Notification（成功 / 部分成功 / 失败 / 取消） |
+| 单测 | `BuildPlanFactoryTest` 10 个；全套 **170 个用例**（2 个 E2E 按需跳过） |
+| 待验证 | 需在 IDE 里真的跑一次：勾选 appSelf:TongYong + 签名页配好测试 keystore → 开始构建，观察 Run 窗输出、进度、结果弹窗与 zip |
+
 
 
 
