@@ -206,5 +206,9 @@
 2. 菜单项显示 `action.batchBuildRelease.text` 原文 —— 平台未按 `<resource-bundle>` 解析 action 的 `text` 属性。已改为在 `AnAction` 构造参数里传入 bundle 文案，并移除 plugin.xml 上的 text/description。
 3. 顺带改进：模型读取异常现在 `log.error` 记录完整堆栈（此前只显示 message）。
 
+4. `GradleAndroidModel.getVariants()` 在 szpos-android 上**只返回 1 个变体**（当前选中项，且是 debug），完整列表在 `IdeAndroidProject.coreVariants`（实测 appPos=12、appPda=6、appSelf=12、library=2）。已改为 coreVariants 优先（`VariantSourceSelector` + 单测）。
+5. IDE 模块名带工程前缀（`szpos-android.appPda`）并拆出 `.main` / `.unitTest` / `.androidTest` 源集模块，全部共享同一 Gradle 路径 —— 已按路径去重，展示名取路径末段。
+
+
 
 

@@ -15,8 +15,8 @@ import com.intellij.openapi.project.Project
  * 注意两处实测坑：
  * 1. 一个 Gradle 工程会拆出 `.main` / `.unitTest` / `.androidTest` 等源集模块，
  *    Gradle 路径相同，由 [AndroidTargetDiscovery] 去重；
- * 2. `GradleAndroidModel.getVariants()` 在某些同步结果下为空，需回退到
- *    `IdeAndroidProject.coreVariants`。
+ * 2. `GradleAndroidModel.getVariants()` 实测只返回 1 个（当前选中）变体，
+ *    完整列表在 `IdeAndroidProject.coreVariants`，见 [VariantSourceSelector]。
  */
 class SyncedAndroidModelReader(private val project: Project) : AndroidModelReader {
 
@@ -31,7 +31,8 @@ class SyncedAndroidModelReader(private val project: Project) : AndroidModelReade
         val gradlePath = ReleaseVariantMapper.normalizeModulePath(androidProject.projectPath.projectPath)
         val ideVariants = model.variants
         val coreVariants = androidProject.coreVariants
-        val variants: List<IdeVariantCore> = if (ideVariants.isNotEmpty()) ideVariants else coreVariants.toList()
+        val variants: List<IdeVariantCore> =
+            VariantSourceSelector.select(ideVariants, coreVariants.toList())
         val kind = androidProject.projectType.toKind()
 
         log.info(
