@@ -25,6 +25,7 @@ import org.liupack.varianthub.model.ApkArtifact
 import org.liupack.varianthub.model.BuildOutcome
 import org.liupack.varianthub.model.ReleaseVariant
 import org.liupack.varianthub.packaging.UniqueNameAllocator
+import org.liupack.varianthub.packaging.ZipExtras
 import org.liupack.varianthub.packaging.ZipEntrySource
 import org.liupack.varianthub.packaging.ZipPackOptions
 import org.liupack.varianthub.packaging.ZipPackResult
@@ -146,7 +147,7 @@ class BuildProgressTask(
                 }
             }
 
-            val zipPath = packIfNeeded(indicator, artifacts, parse.result, cancelled, outputDir, sink)
+            val zipPath = packIfNeeded(indicator, artifacts, parse.result, cancelled, outputDir, workDir, sink)
             val outcome = BuildOutcome(
                 exitCode = exitCode,
                 cancelled = cancelled,
@@ -175,6 +176,7 @@ class BuildProgressTask(
         result: BuildResultKind,
         cancelled: Boolean,
         outputDir: Path,
+        workDir: Path,
         sink: VariantHubConsole,
     ): Path? {
         if (artifacts.isEmpty() || cancelled || indicator.isCanceled) return null
@@ -188,13 +190,51 @@ class BuildProgressTask(
             variant.name to plan.entryNames.getOrElse(index) { variant.name + ".apk" }
         }.toMap()
         val allocator = UniqueNameAllocator()
+        val entryNameByArtifact = LinkedHashMap<ApkArtifact, String>()
         val entries = artifacts.map { artifact ->
-            ZipEntrySource(allocator.allocate(baseNames[artifact.variant] ?: (artifact.variant + ".apk")), artifact.file)
-        }
+            val name = allocator.allocate(baseNames[artifact.variant] ?: (artifact.variant + ".apk"))
+            entryNameByArtifact[artifact] = name
+            ZipEntrySource(name, artifact.file)
+        }.toMutableList()
+
         val zipName = if (!successful && settings.packPartial) {
             plan.zipName.removeSuffix(".zip") + "-partial.zip"
         } else {
             plan.zipName
+        }
+
+        // 可选附加项（默认关闭）
+        if (settings.includeMappings) {
+            artifacts.forEach { artifact ->
+                val variant = selectedVariants.firstOrNull { it.name == artifact.variant } ?: return@forEach
+                val mapping = ZipExtras.findMappingFile(variant)
+                if (mapping != null) {
+                    entries += ZipEntrySource(ZipExtras.mappingEntryName(artifact), mapping)
+                    sink.println(VariantHubBundle.message("build.mappingAdded", variant.name))
+                }
+            }
+        }
+        if (settings.includeChecksums) {
+            val sums = workDir.resolve("SHA256SUMS.txt")
+            Files.writeString(
+                sums,
+                ZipExtras.sha256Sums(artifacts) { artifact -> entryNameByArtifact[artifact] ?: (artifact.variant + ".apk") },
+            )
+            entries += ZipEntrySource("SHA256SUMS.txt", sums)
+
+            val info = workDir.resolve("build-info.json")
+            Files.writeString(
+                info,
+                ZipExtras.buildInfo(
+                    artifacts = artifacts,
+                    entryNameOf = { artifact -> entryNameByArtifact[artifact] ?: (artifact.variant + ".apk") },
+                    zipName = zipName,
+                    pluginVersion = pluginVersion(),
+                    generatedAt = java.time.Instant.now(),
+                    projectName = project.name,
+                ),
+            )
+            entries += ZipEntrySource("build-info.json", info)
         }
         val target = outputDir.resolve(zipName)
         return when (
@@ -218,6 +258,12 @@ class BuildProgressTask(
             }
         }
     }
+
+    private fun pluginVersion(): String = runCatching {
+        com.intellij.ide.plugins.PluginManager.getPlugin(
+            com.intellij.openapi.extensions.PluginId.getId("org.liupack.VariantHub"),
+        )?.version
+    }.getOrNull() ?: "unknown"
 
     private fun notifyResult(outcome: BuildOutcome, zipPath: Path?) {
         val type = when {
