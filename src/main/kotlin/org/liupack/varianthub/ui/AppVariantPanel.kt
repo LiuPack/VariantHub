@@ -77,10 +77,13 @@ class AppVariantPanel(
         selectColumn.maxWidth = 48
         selectColumn.preferredWidth = 48
         selectColumn.cellRenderer = BooleanTableCellRenderer()
-        // 只用鼠标左键翻转（列本身不可编辑，避免编辑器再翻转一次）
+        // 只挂 mouseClicked：mousePressed 与 mouseClicked 同时挂会"按下勾上、松开又取消"。
+        // 列本身也不可编辑，避免 BooleanTableCellEditor 再翻转一次。
         table.addMouseListener(object : MouseAdapter() {
-            override fun mousePressed(event: MouseEvent) = toggleIfSelectColumn(event)
-            override fun mouseClicked(event: MouseEvent) = toggleIfSelectColumn(event)
+            override fun mouseClicked(event: MouseEvent) {
+                if (event.clickCount != 1) return
+                toggleIfSelectColumn(event)
+            }
         })
     }
 
