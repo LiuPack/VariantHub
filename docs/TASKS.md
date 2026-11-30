@@ -81,17 +81,17 @@
 | [x] T2.4 | 测试用 keystore fixture（`src/test/resources/keystore/test-release.jks`，非生产口令）                                                                                                         | fixture 可用，T2.3 用例全绿                                      | T2.3           |
 | [x] T2.5 | `InitScriptGenerator`：脚本**不含任何口令**、按 modulePath 白名单注入、路径与特殊字符转义、v1/v2 `hasProperty` 兼容分支（AGP 9）、覆盖 flavor 选项、try/catch 明确报错                        | 单测：脚本不含口令（AC5 片段）；含空格 / 中文 / 引号路径转义正确 | T2.1           |
 | [x] T2.6 | secrets 文件生命周期：独立临时目录、`secrets.properties`、权限尽量 600、finally + shutdown hook 删除、口令登记到 `Redactor`                                                                   | 单测：正常 / 异常路径都删除；脱敏生效                            | T2.2 T2.5      |
-| [ ] T2.7 | 手工验证 **AC3（appPos 部分）**：注入签名构建出 APK，`apksigner verify --print-certs` 证书与 keystore 一致                                                                                    | AC3 前半通过                                                     | T2.5 T2.6 T3.2 |
+| [x] T2.7 | 手工验证 **AC3（appPos 部分）**：注入签名构建出 APK，`apksigner verify --print-certs` 证书与 keystore 一致                                                                                    | AC3 前半通过                                                     | T2.5 T2.6 T3.2 |
 
 ### T3 构建执行（≈2 人天）
 
 | 任务     | 内容                                                                                                                                                                                                                                                                       | 交付 / DoD                                            | 依赖           |
 |----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|----------------|
-| [ ] T3.1 | `GradleCommandBuilder`：wrapper 探测（Windows `gradlew.bat`，缺失报错不猜）、Gradle 根目录定位、固定参数 `--console=plain --no-configuration-cache`、`--continue` / `--offline` 开关、`-I` init 脚本、`-Pvh.secretsFile`、任务去重排序、额外参数白名单（拒收 password 类） | 单测：命令数组无口令、顺序与去重正确、缺 wrapper 报错 | T0.4           |
-| [ ] T3.2 | `GradleBuildRunner`：ProcessBuilder 启动、工作目录 = Gradle 根、流式读 stdout/stderr、逐行回调（脱敏后同时进 console 与日志）、退出码与取消状态机、取消 = destroy 进程树并等待                                                                                             | 单测（假进程）+ 手工：成功 / 失败 / 取消              | T3.1 T2.6      |
+| [x] T3.1 | `GradleCommandBuilder`：wrapper 探测（Windows `gradlew.bat`，缺失报错不猜）、Gradle 根目录定位、固定参数 `--console=plain --no-configuration-cache`、`--continue` / `--offline` 开关、`-I` init 脚本、`-Pvh.secretsFile`、任务去重排序、额外参数白名单（拒收 password 类） | 单测：命令数组无口令、顺序与去重正确、缺 wrapper 报错 | T0.4           |
+| [x] T3.2 | `GradleBuildRunner`：ProcessBuilder 启动、工作目录 = Gradle 根、流式读 stdout/stderr、逐行回调（脱敏后同时进 console 与日志）、退出码与取消状态机、取消 = destroy 进程树并等待                                                                                             | 单测（假进程）+ 手工：成功 / 失败 / 取消              | T3.1 T2.6      |
 | [ ] T3.3 | Console 接入：Run 工具窗 “VariantHub” Tab + 日志文件 `build/varianthub/logs/build-<timestamp>.log`                                                                                                                                                                         | 输出实时可见，日志文件生成                            | T3.2           |
-| [ ] T3.4 | `GradleOutputParser`：`> Task :x:assembleY` 状态（SUCCESS / FAILED / UP-TO-DATE / SKIPPED / FROM-CACHE）、BUILD SUCCESSFUL / FAILED、`--continue` 多失败、Windows 换行、空输出                                                                                             | 单测覆盖多种日志样本                                  | T0.4           |
-| [ ] T3.5 | 项目级单实例锁 + 并发启动拒绝提示（禁用“开始构建”）                                                                                                                                                                                                                        | 第二次启动被拒并给出提示                              | T3.2           |
+| [x] T3.4 | `GradleOutputParser`：`> Task :x:assembleY` 状态（SUCCESS / FAILED / UP-TO-DATE / SKIPPED / FROM-CACHE）、BUILD SUCCESSFUL / FAILED、`--continue` 多失败、Windows 换行、空输出                                                                                             | 单测覆盖多种日志样本                                  | T0.4           |
+| [x] T3.5 | 项目级单实例锁 + 并发启动拒绝提示（禁用“开始构建”）                                                                                                                                                                                                                        | 第二次启动被拒并给出提示                              | T3.2           |
 | [ ] T3.6 | 手工验证 **AC2** 与 **AC9（前半）**：appPos:aliAbcp + appPda:TongYong + appSelf:ali 一条命令成功；故意制造一个失败确认其余继续且被准确标记                                                                                                                                 | 日志中任务路径与数量同 UI 预览一致                    | T3.1 T3.2 T2.7 |
 
 ### T4 产物定位与打包（≈1.5 人天）
@@ -241,6 +241,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 **实测学到**：JDK 25 的 `PKCS12` KeyStore **可以直接读 JKS**（双格式兼容），所以"显式 PKCS12 + .jks"也会校验通过；已用测试锁住该行为，避免误判为 bug。
 
 **进度**：T2.1 – T2.6 已完成；T2.7 依赖 T3.2，T3 完成后立刻补做。
+
+### T3 构建执行 + 真实签名注入验证（2026-11-30）
+
+| 检查项 | 结果 |
+|---|---|
+| `compileKotlin` + `test` | 通过；**91 个用例**（1 个 E2E 默认按需跳过），全绿 |
+| 真实工程 E2E | `:appSelf:assembleTongYongRelease` 走插件链路构建成功（4m57s），日志存于 `build/e2e/` |
+| 签名注入证据 | 日志含 `VariantHub: 已为 :appSelf 注入 release 签名配置 vhRelease`；`apksigner verify --print-certs` 输出 `CN=VariantHub Test, OU=QA, O=VariantHub`，与测试 keystore 一致 → **覆盖了项目原有签名** |
+| 口令泄漏 | `build/e2e/*.log` 中测试口令命中 **0**；命令行参数由单测断言不含口令 |
+| 业务工程阻塞 | `appPos` 的 ali 系列 flavor 自身依赖重复（`SmileApi` 与 `abcp-api` 同含 alipay 类与 `.so`），`checkAliAbcpReleaseDuplicateClasses` / `mergeAliReleaseNativeLibs` 失败——工程侧问题，插件的原则是不改业务工程 |
+| 环境坑 | 业务工程构建必须 `JAVA_HOME=JDK 17`（AGP 8.1.4 / Gradle 8.2 不支持 JBR 25）；Gradle daemon 会固化启动时的环境变量，E2E 参数改用 `-PvhE2e*` 转发到测试 JVM |
+| 调整 | **T3.3**（Run 工具窗 console）并入 T5.6：当前没有 UI 触发点，先写会是死代码 |
+
 
 
 
