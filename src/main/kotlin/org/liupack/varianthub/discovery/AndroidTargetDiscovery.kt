@@ -56,6 +56,18 @@ class AndroidTargetDiscovery(private val reader: AndroidModelReader) {
                 moduleName = raw.moduleName,
                 variants = variants,
                 existingSigningNames = raw.signingConfigNames,
+                projectSigningConfigs = raw.signingConfigs.mapNotNull { config ->
+                    val storeFile = config.storeFile?.trim().orEmpty()
+                    if (storeFile.isEmpty()) {
+                        null
+                    } else {
+                        org.liupack.varianthub.model.ProjectSigningConfig(
+                            name = config.name,
+                            storeFile = storeFile,
+                            keyAlias = config.keyAlias.orEmpty(),
+                        )
+                    }
+                },
             )
         }
 

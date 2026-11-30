@@ -47,6 +47,13 @@ class SyncedAndroidModelReader(private val project: Project) : AndroidModelReade
             ideModuleName = module.name,
             kind = kind,
             signingConfigNames = androidProject.signingConfigs.map { it.name }.sorted(),
+            signingConfigs = androidProject.signingConfigs.map { config ->
+                RawSigningConfig(
+                    name = config.name,
+                    storeFile = config.storeFile?.absolutePath,
+                    keyAlias = config.keyAlias,
+                )
+            },
             buildFolder = androidProject.buildFolder,
             variants = variants.map { it.toRawVariant() },
         )

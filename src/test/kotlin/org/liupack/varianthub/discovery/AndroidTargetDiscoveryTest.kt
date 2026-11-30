@@ -122,6 +122,39 @@ class AndroidTargetDiscoveryTest {
     }
 
     @Test
+    fun carriesProjectSigningConfigs() {
+        val raw = RawModule(
+            modulePath = ":appPda",
+            moduleName = "appPda",
+            ideModuleName = "szpos-android.appPda",
+            kind = RawModuleKind.APPLICATION,
+            signingConfigNames = listOf("release"),
+            buildFolder = File("build/appPda"),
+            variants = listOf(variant()),
+            signingConfigs = listOf(RawSigningConfig("release", "D:/keys/pda.jks", "pda")),
+        )
+        val target = discover(raw).apps.single()
+        assertEquals(1, target.projectSigningConfigs.size)
+        assertEquals("D:/keys/pda.jks", target.projectSigningConfigs.single().storeFile)
+        assertEquals("pda", target.projectSigningConfigs.single().keyAlias)
+    }
+
+    @Test
+    fun dropsSigningConfigsWithoutStoreFile() {
+        val raw = RawModule(
+            modulePath = ":appPos",
+            moduleName = "appPos",
+            ideModuleName = "szpos-android.appPos",
+            kind = RawModuleKind.APPLICATION,
+            signingConfigNames = listOf("release"),
+            buildFolder = File("build/appPos"),
+            variants = listOf(variant()),
+            signingConfigs = listOf(RawSigningConfig("release", null, "ali")),
+        )
+        assertTrue(discover(raw).apps.single().projectSigningConfigs.isEmpty())
+    }
+
+    @Test
     fun carriesExistingSigningNames() {
         val raw = RawModule(
             modulePath = ":appPda",

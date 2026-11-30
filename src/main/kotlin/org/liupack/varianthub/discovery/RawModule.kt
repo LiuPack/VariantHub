@@ -14,6 +14,7 @@ data class RawModule(
     val ideModuleName: String,
     val kind: RawModuleKind,
     val signingConfigNames: List<String>,
+    val signingConfigs: List<RawSigningConfig> = emptyList(),
     val buildFolder: File?,
     val variants: List<RawVariant>,
 )

@@ -15,6 +15,7 @@ import org.liupack.varianthub.VariantHubBundle
 import org.liupack.varianthub.discovery.DiscoveryResult
 import org.liupack.varianthub.model.SigningChoice
 import org.liupack.varianthub.model.SigningProfile
+import org.liupack.varianthub.signing.ProjectSigningImporter
 import org.liupack.varianthub.signing.SigningCheck
 import org.liupack.varianthub.signing.SigningProfileValidator
 import org.liupack.varianthub.signing.SigningValidationInput
@@ -98,6 +99,7 @@ class SigningPanel(
         add(JButton(VariantHubBundle.message("signing.add")).apply { addActionListener { addProfile() } })
         add(JButton(VariantHubBundle.message("signing.duplicate")).apply { addActionListener { duplicateProfile() } })
         add(JButton(VariantHubBundle.message("signing.remove")).apply { addActionListener { removeProfile() } })
+        add(JButton(VariantHubBundle.message("signing.importProject")).apply { addActionListener { importFromProject() } })
         add(JButton(VariantHubBundle.message("signing.test")).apply { addActionListener { testSignature() } })
         add(resultLabel)
     }
@@ -228,6 +230,28 @@ class SigningPanel(
         settings.passwordByProfile[copy.id] = settings.passwordByProfile[selected.id] ?: StoredSecret(null, null)
         loadProfile(copy)
         refreshAppTable()
+        onChanged()
+    }
+
+    /** 从工程已有的 signingConfig 导入（只导路径与 alias，不含口令）。 */
+    private fun importFromProject() {
+        val imported = ProjectSigningImporter.importFrom(discovery.apps)
+            .filter { profile -> settings.profiles.none { it.name == profile.name } }
+        if (imported.isEmpty()) {
+            resultLabel.foreground = JBColor.foreground()
+            resultLabel.text = VariantHubBundle.message("signing.importEmpty")
+            return
+        }
+        imported.forEach { profile ->
+            settings.profiles += profile
+            listModel.addElement(profile)
+        }
+        val last = imported.last()
+        profileList.selectedIndex = listModel.size - 1
+        loadProfile(last)
+        refreshAppTable()
+        resultLabel.foreground = JBColor.foreground()
+        resultLabel.text = VariantHubBundle.message("signing.imported", imported.size)
         onChanged()
     }
 
