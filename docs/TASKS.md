@@ -317,6 +317,21 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 
 **已知待办**：`.idea/variantHub.xml` 尚未生成（那两次构建发生在 T5.8 编译前），AC7 需用最新构建打开一次对话框后核验。
 
+### 缺口修复（2026-12-01）
+
+| # | 缺口 | 修法 |
+|---|---|---|
+| 1 | 「允许未签名」未接线 | `BuildPlan.allowUnsignedModulePaths`；定位 APK 时按模块传入 `allowUnsigned`，选择该模式的模块不再过滤 `*-unsigned.apk` |
+| 2 | 刷新不重新发现 | 刷新按钮改为重新读取 Android 模型并替换表模型（新加 flavor / 重新 Sync 后可见） |
+| 3 | 旧产物只标记不处置 | `StaleApkPolicy`：mtime 早于构建开始且任务非 UP-TO-DATE/FROM-CACHE 时跳过该 APK 并记入失败项 |
+| 4 | Gradle JDK 不匹配无提示 | `JavaCompatibilityHint` 识别典型报错，Run 窗与通知给出「设置 Gradle JVM」指引 |
+| 5 | 无预计任务数 | 底部状态栏显示「已选 N 个变体 / M 个任务」 |
+| 6 | 结果表 SHA-256 无复制 | 结果窗新增「复制 SHA-256」（按选中行） |
+| 7 | 证书即将过期无提示 | 剩余 <30 天时橙色提示「证书即将过期，仅剩 N 天」 |
+
+测试总量：**35 个测试类 / 219 个用例**（2 个 E2E 跳过），0 失败。
+
+
 
 
 **已完成 T5.3 签名页（2026-11-30，除"从项目导入"）**
