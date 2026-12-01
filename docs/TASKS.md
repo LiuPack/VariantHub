@@ -344,6 +344,19 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 
 **仍建议人工确认**：AC7（用最新构建开一次对话框后检查 `.idea/variantHub.xml` 无口令）、E2E 矩阵剩余项（`--offline`、中文路径、partial 对比）、业务工程里内容错配的旧 zip 建议删除。
 
+### i18n（2026-12-01 完成）
+
+| 项 | 结论 |
+|---|---|
+| 资源结构 | 基础包英文 `messages/VariantHubBundle.properties` + `VariantHubBundle_zh_CN.properties`（UTF-8） |
+| 语言选择 | 取 `com.intellij.l10n.LocalizationUtil.getLocaleOrNullForDefault()`：**默认语言返回 null → 英文**；有语言包并切中文 → zh_CN |
+| 坑 1 | 不能用 `Locale.getDefault()` 或 `LocalizationUtil.defaultLocale`——英文 IDE + 中文系统时它们仍返回 zh_CN |
+| 坑 2 | 不能用 `java.util.ResourceBundle`——平台对它打过补丁，会忽略传入 locale，按自己的判断返回中文包；改为直接按文件名读 UTF-8 properties |
+| 覆盖 | 标题/页签/按钮/表头/状态/提示全部走 bundle；诊断日志统一英文 |
+| 守卫测试 | `BundleConsistencyTest`（键集合/占位符/基础包无 CJK）、`PluginXmlI18nTest`（plugin.xml 无 CJK、%key 存在）、`NoHardcodedCjkTest`（主源码无硬编码中文）、`VariantHubBundleLocaleTest`（英/中/占位符/回退） |
+| 诊断 | 打开对话框时 `idea.log` 记录 `VariantHub UI locale: <locale>` |
+
+
 
 
 
