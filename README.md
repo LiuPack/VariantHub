@@ -33,7 +33,8 @@
 
 ## 本地化（i18n）
 
-- 基础资源 `src/main/resources/messages/VariantHubBundle.properties` 为**英文**，`VariantHubBundle_zh_CN.properties` 为**中文**；IDE 语言为中文时自动使用中文文案。
+- 基础资源 `src/main/resources/messages/VariantHubBundle.properties` 为**英文**，`VariantHubBundle_zh_CN.properties` 为**中文**。
+- 语言选择跟随 **IDE 的 UI 语言**（`com.intellij.l10n.LocalizationUtil.defaultLocale`），**不是** JVM 默认 locale——所以系统是中文但 IDE 是英文时，插件显示英文。
 - 代码中所有界面文案（含表头、状态、提示）都经 `VariantHubBundle.message("key", args)` 获取，请勿在代码里写死中英文。
 - 新增语言：复制 `_zh_CN` 为 `VariantHubBundle_<locale>.properties` 并翻译。
 - `BundleConsistencyTest` 会校验：基础文件不含中日韩字符、两种语言键集合完全一致、占位符 `{0}` 一致、无空值。
