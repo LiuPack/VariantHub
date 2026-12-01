@@ -13,7 +13,9 @@ class BundleConsistencyTest {
     private fun load(resource: String): Properties {
         val stream = BundleConsistencyTest::class.java.classLoader.getResourceAsStream(resource)
         assertTrue("缺少资源: " + resource, stream != null)
-        return Properties().apply { stream!!.use { load(it) } }
+        return Properties().apply {
+            stream!!.use { load(java.io.InputStreamReader(it, java.nio.charset.StandardCharsets.UTF_8)) }
+        }
     }
 
     private val base by lazy { load("messages/VariantHubBundle.properties") }

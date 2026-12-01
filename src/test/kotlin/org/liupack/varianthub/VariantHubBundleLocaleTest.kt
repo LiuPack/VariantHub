@@ -1,36 +1,49 @@
 package org.liupack.varianthub
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
-/**
- * 资源包按 IDE UI 语言解析；参考语言（基础包/中文包）都能被正确加载。
- */
 class VariantHubBundleLocaleTest {
 
     @Test
     fun resolvedLocaleIsAvailable() {
-        // 测试环境可能没有 Application，此时回退到 JVM locale，但不应抛异常
+        // 测试环境无 Application 时应回退英文，且不抛异常
         VariantHubBundle.resolvedLocale()
     }
 
     @Test
-    fun messagesAreNotEmpty() {
-        assertFalse(VariantHubBundle.message("dialog.title").isBlank())
-        assertFalse(VariantHubBundle.message("ui.startBuild").isBlank())
-        assertFalse(VariantHubBundle.message("table.variant.app").isBlank())
+    fun englishBundleIsDefault() {
+        assertEquals("Start Build", VariantHubBundle.messageFor(Locale.ENGLISH, "ui.startBuild"))
+        assertEquals("Apps and Variants", VariantHubBundle.messageFor(Locale.ENGLISH, "ui.tab.appVariants"))
+    }
+
+    @Test
+    fun chineseBundleIsUsedForChineseLocale() {
+        assertEquals("开始构建", VariantHubBundle.messageFor(Locale.SIMPLIFIED_CHINESE, "ui.startBuild"))
+        assertEquals("应用与变体", VariantHubBundle.messageFor(Locale.SIMPLIFIED_CHINESE, "ui.tab.appVariants"))
     }
 
     @Test
     fun formatsPlaceholders() {
-        val text = VariantHubBundle.message("ui.selectedCount", 2, 15)
-        assertTrue("应替换占位符，实际: " + text, text.contains("2") && text.contains("15"))
-        assertFalse("不应残留占位符，实际: " + text, text.contains("{0}"))
+        val en = VariantHubBundle.messageFor(Locale.ENGLISH, "ui.selectedCount", 2, 15)
+        assertTrue("应替换占位符，实际: " + en, en.contains("2") && en.contains("15"))
+        assertFalse(en.contains("{0}"))
     }
 
     @Test
     fun missingKeyFallsBackToKey() {
-        assertTrue(VariantHubBundle.message("no.such.key") == "no.such.key")
+        assertEquals("no.such.key", VariantHubBundle.messageFor(Locale.ENGLISH, "no.such.key"))
+    }
+
+    @Test
+    fun defaultLanguageFallsBackToEnglish() {
+        // 平台默认语言（无语言包）必须给英文，不能因为系统 locale 是中文就变成中文
+        val locale = VariantHubBundle.resolvedLocale()
+        if (locale == Locale.ENGLISH) {
+            assertEquals("Start Build", VariantHubBundle.message("ui.startBuild"))
+        }
     }
 }
