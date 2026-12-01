@@ -277,5 +277,6 @@ class BatchBuildDialog(
             log.info("  ${app.modulePath} (${app.moduleName}) -> ${app.variants.joinToString(",") { it.name }}")
         }
         discovery.issues.forEach { issue -> log.info("  [${issue.severity}] ${issue.message}") }
+        log.info("VariantHub UI locale: ${VariantHubBundle.resolvedLocale()}")
     }
 }
