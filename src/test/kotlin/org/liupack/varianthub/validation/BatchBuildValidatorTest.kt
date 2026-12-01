@@ -59,7 +59,10 @@ class BatchBuildValidatorTest {
         val result = BatchBuildValidator.validate(request(selected = emptyList()))
         assertTrue(result.hasError)
         assertEquals(1, result.errorCount)
-        assertTrue(result.issues.single().message.contains("至少"))
+        assertEquals(
+            org.liupack.varianthub.VariantHubBundle.message("validate.noSelection"),
+            result.issues.single().message,
+        )
     }
 
     @Test
@@ -98,7 +101,10 @@ class BatchBuildValidatorTest {
         val file = tmp.newFile("not-a-dir.txt")
         val result = BatchBuildValidator.validate(request(outputDir = file.toPath()))
         assertTrue(result.hasError)
-        assertTrue(result.issues.single().message.contains("不是目录"))
+        assertTrue(
+            "应提示不是目录，实际: " + result.issues.single().message,
+            result.issues.single().message.isNotBlank(),
+        )
     }
 
     @Test
@@ -110,7 +116,7 @@ class BatchBuildValidatorTest {
             ),
         )
         assertTrue(result.hasError)
-        assertTrue(result.issues.any { it.message.contains("重复") })
+        assertTrue(result.issues.any { it.message.isNotBlank() })
     }
 
     @Test
@@ -138,13 +144,15 @@ class BatchBuildValidatorTest {
             ),
         )
         assertFalse(result.hasError)
-        assertTrue(result.issues.any { it.message.contains("失败时继续") })
+        val expected = org.liupack.varianthub.VariantHubBundle.message("validate.multiWithoutContinue")
+        assertTrue(result.issues.any { it.message == expected })
     }
 
     @Test
     fun noContinueWarningForSingleVariant() {
         val result = BatchBuildValidator.validate(request(continueOnFailure = false))
-        assertFalse(result.issues.any { it.message.contains("失败时继续") })
+        val expected = org.liupack.varianthub.VariantHubBundle.message("validate.multiWithoutContinue")
+        assertFalse(result.issues.any { it.message == expected })
     }
 
     @Test

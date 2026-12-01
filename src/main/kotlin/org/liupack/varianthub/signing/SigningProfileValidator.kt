@@ -20,14 +20,14 @@ object SigningProfileValidator {
 
     fun validate(input: SigningValidationInput): SigningCheck {
         val path = input.storeFile.trim()
-        if (path.isEmpty()) return invalid(SigningFailure.STORE_FILE_MISSING, "keystore 路径为空")
+        if (path.isEmpty()) return invalid(SigningFailure.STORE_FILE_MISSING, "keystore path is empty")
         val file = File(path)
         if (!file.exists()) return invalid(SigningFailure.STORE_FILE_MISSING, file.absolutePath)
         if (!file.isFile) return invalid(SigningFailure.NOT_A_FILE, file.absolutePath)
         if (!file.canRead()) return invalid(SigningFailure.UNREADABLE, file.absolutePath)
 
         val alias = input.keyAlias.trim()
-        if (alias.isEmpty()) return invalid(SigningFailure.ALIAS_MISSING, "alias 为空")
+        if (alias.isEmpty()) return invalid(SigningFailure.ALIAS_MISSING, "alias is empty")
 
         val storePassword = input.storePassword
         if (storePassword.isNullOrEmpty()) {

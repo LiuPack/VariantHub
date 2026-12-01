@@ -140,7 +140,11 @@ class BuildResultDialog(
                 2 -> artifact.file.fileName.toString()
                 3 -> formatSize(artifact.bytes)
                 4 -> artifact.sha256.take(16) + "…"
-                5 -> if (artifact.signed) "已签名" else "未签名"
+                5 -> if (artifact.signed) {
+                    VariantHubBundle.message("result.signed")
+                } else {
+                    VariantHubBundle.message("result.unsigned")
+                }
                 else -> ""
             }
         }
@@ -152,7 +156,14 @@ class BuildResultDialog(
         }
 
         private companion object {
-            val COLUMNS = listOf("应用", "变体", "APK", "大小", "SHA-256", "签名")
+            val COLUMNS: List<String> = listOf(
+                VariantHubBundle.message("table.variant.app"),
+                VariantHubBundle.message("table.variant.variant"),
+                VariantHubBundle.message("table.result.file"),
+                VariantHubBundle.message("table.result.size"),
+                VariantHubBundle.message("table.result.sha256"),
+                VariantHubBundle.message("table.result.signature"),
+            )
         }
     }
 }

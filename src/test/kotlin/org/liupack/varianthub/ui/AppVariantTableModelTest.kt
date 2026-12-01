@@ -83,9 +83,9 @@ class AppVariantTableModelTest {
     @Test
     fun reportsSignedColumn() {
         val model = AppVariantTableModel(apps)
-        assertEquals("否", model.getValueAt(0, 4))
+        assertEquals(org.liupack.varianthub.VariantHubBundle.message("table.variant.no"), model.getValueAt(0, 4))
         val selfRow = (0 until model.rowCount).first { model.getValueAt(it, 1) == "appSelf" }
-        assertEquals("是", model.getValueAt(selfRow, 4))
+        assertEquals(org.liupack.varianthub.VariantHubBundle.message("table.variant.yes"), model.getValueAt(selfRow, 4))
     }
 
     @Test

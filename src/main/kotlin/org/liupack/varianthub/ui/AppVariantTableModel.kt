@@ -111,15 +111,22 @@ class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
     private fun indexOf(row: VariantRow): Int = visibleRows.indexOf(row).takeIf { it >= 0 } ?: 0
 
     private companion object {
-        const val YES = "是"
-        const val NO = "否"
-        const val SIGNING_PENDING = "待配置"
+        val YES: String = org.liupack.varianthub.VariantHubBundle.message("table.variant.yes")
+        val NO: String = org.liupack.varianthub.VariantHubBundle.message("table.variant.no")
+        val SIGNING_PENDING: String = org.liupack.varianthub.VariantHubBundle.message("table.variant.pending")
         const val COLUMN_SELECT = 0
         const val COLUMN_APP = 1
         const val COLUMN_VARIANT = 2
         const val COLUMN_VERSION_NAME = 3
         const val COLUMN_SIGNED = 4
         const val COLUMN_SIGNING = 5
-        val COLUMNS = listOf("选择", "应用", "变体", "versionName", "项目已签名", "签名方式")
+        val COLUMNS: List<String> = listOf(
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.select"),
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.app"),
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.variant"),
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.versionName"),
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.signed"),
+            org.liupack.varianthub.VariantHubBundle.message("table.variant.signingMode"),
+        )
     }
 }

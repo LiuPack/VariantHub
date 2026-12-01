@@ -72,6 +72,10 @@ class AppSigningTableModel(
     }
 
     private companion object {
-        val COLUMN_NAMES = listOf("应用", "签名方式", "签名 Profile")
+        val COLUMN_NAMES: List<String> = listOf(
+            org.liupack.varianthub.VariantHubBundle.message("table.signing.app"),
+            org.liupack.varianthub.VariantHubBundle.message("table.signing.mode"),
+            org.liupack.varianthub.VariantHubBundle.message("table.signing.profile"),
+        )
     }
 }

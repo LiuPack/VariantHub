@@ -124,7 +124,10 @@ class BuildPlanFactoryTest {
     fun rejectsMissingPassword() {
         val outcome = plan(passwords = emptyMap())
         assertTrue(outcome is BuildPlanOutcome.Rejected)
-        assertTrue((outcome as BuildPlanOutcome.Rejected).issues.single().message.contains("口令"))
+        assertEquals(
+            org.liupack.varianthub.VariantHubBundle.message("plan.passwordMissing", profile.name),
+            (outcome as BuildPlanOutcome.Rejected).issues.single().message,
+        )
     }
 
     @Test

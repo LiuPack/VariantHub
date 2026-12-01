@@ -17,7 +17,7 @@ class ZipPackager {
 
     fun pack(entries: List<ZipEntrySource>, target: Path, options: ZipPackOptions = ZipPackOptions()): ZipPackResult {
         if (entries.isEmpty()) {
-            return ZipPackResult.Failed(ZipPackFailure.MISSING_SOURCE, "没有待打包的条目")
+            return ZipPackResult.Failed(ZipPackFailure.MISSING_SOURCE, "no entries to pack")
         }
         val duplicates = entries.map { it.entryName.lowercase() }
             .groupingBy { it }
