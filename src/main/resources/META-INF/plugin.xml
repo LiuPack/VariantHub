@@ -7,20 +7,25 @@
 
     <vendor url="https://github.com/LiuPack">LiuPack</vendor>
 
-    <!-- 插件市场/验证器要求：description 必须以拉丁字符开头且至少 40 个字符 -->
+    <!-- Description is intentionally English-only and literal:
+         the JetBrains Marketplace requires a non-localized English description,
+         while all in-IDE UI strings come from the resource bundle below.
+         Chinese documentation lives in README.md / messages/VariantHubBundle_zh_CN.properties. -->
     <description><![CDATA[VariantHub builds multiple release APKs in one Gradle call inside Android Studio.
-        <p>VariantHub 在 Android Studio 内批量构建 Release APK：多选 app、多选 release flavor，定义并校验签名，
-        用一次 Gradle 调用完成全部 assemble 任务，最后按模板重命名并打成一个 zip。</p>
+        <p>Select apps and release variants, define and validate signing, run a single Gradle invocation,
+        then rename artifacts by template and pack them into one zip.</p>
         <ul>
-            <li>不修改业务工程的 build.gradle / settings.gradle</li>
-            <li>签名口令只存 IDE PasswordSafe，经临时文件传给 Gradle，不进入命令行、日志与 zip</li>
-            <li>APK 以 AGP 的 output-metadata.json 为准定位，兼容自定义文件名与 split APK</li>
+            <li>Does not modify the project build.gradle / settings.gradle</li>
+            <li>Signing passwords are kept in the IDE PasswordSafe, passed to Gradle via a temporary file,
+                and never appear in command lines, logs or the zip</li>
+            <li>APKs are located via AGP output-metadata.json, supporting custom file names and split APKs</li>
         </ul>
     ]]></description>
 
     <!-- Product and plugin compatibility requirements. -->
-    <!-- 必须依赖 Android 插件本体：android.jar 由 org.jetbrains.android 提供；
-         com.intellij.modules.androidstudio 只是核心声明的兼容性模块，不带来 Android 类。 -->
+    <!-- Must depend on the Android plugin itself: android.jar is provided by org.jetbrains.android.
+         com.intellij.modules.androidstudio is only a compatibility module declared by the core
+         and does not bring Android classes to the plugin classloader. -->
     <depends>org.jetbrains.android</depends>
     <depends>com.intellij.modules.androidstudio</depends>
     <depends>org.jetbrains.kotlin</depends>
