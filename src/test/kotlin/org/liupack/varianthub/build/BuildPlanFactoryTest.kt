@@ -97,6 +97,20 @@ class BuildPlanFactoryTest {
     }
 
     @Test
+    fun marksUnsignedModulesInPlan() {
+        val outcome = plan(choices = mapOf(":appPos" to SigningChoice.Unsigned))
+        val built = (outcome as BuildPlanOutcome.Ready).plan
+        assertEquals(setOf(":appPos"), built.allowUnsignedModulePaths)
+        assertTrue("未签名模式不应注入签名", built.injections.isEmpty())
+    }
+
+    @Test
+    fun projectChoiceLeavesUnsignedModulesEmpty() {
+        val built = (plan(choices = mapOf(":appPos" to SigningChoice.Project)) as BuildPlanOutcome.Ready).plan
+        assertTrue(built.allowUnsignedModulePaths.isEmpty())
+    }
+
+    @Test
     fun rejectsMissingProfile() {
         val outcome = plan(profiles = emptyList())
         assertTrue(outcome is BuildPlanOutcome.Rejected)
