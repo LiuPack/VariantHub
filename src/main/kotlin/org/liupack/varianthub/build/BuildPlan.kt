@@ -12,4 +12,6 @@ data class BuildPlan(
     val secrets: Map<String, String>,
     val zipName: String,
     val entryNames: List<String>,
+    /** 选择「允许未签名」的模块：定位 APK 时不过滤 *-unsigned.apk。 */
+    val allowUnsignedModulePaths: Set<String> = emptySet(),
 )

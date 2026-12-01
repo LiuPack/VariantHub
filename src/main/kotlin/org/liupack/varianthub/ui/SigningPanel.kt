@@ -289,13 +289,23 @@ class SigningPanel(
         )
         when (check) {
             is SigningCheck.Valid -> {
-                resultLabel.foreground = JBColor.GREEN
-                resultLabel.text = VariantHubBundle.message(
-                    "signing.testOk",
-                    check.storeType,
-                    check.certificate.subject,
-                    check.certificate.daysUntilExpiry?.toString() ?: "?",
-                )
+                if (check.certificate.expiresSoon) {
+                    resultLabel.foreground = JBColor.ORANGE
+                    resultLabel.text = VariantHubBundle.message(
+                        "signing.testExpiring",
+                        check.storeType,
+                        check.certificate.subject,
+                        check.certificate.daysUntilExpiry?.toString() ?: "?",
+                    )
+                } else {
+                    resultLabel.foreground = JBColor.GREEN
+                    resultLabel.text = VariantHubBundle.message(
+                        "signing.testOk",
+                        check.storeType,
+                        check.certificate.subject,
+                        check.certificate.daysUntilExpiry?.toString() ?: "?",
+                    )
+                }
             }
             is SigningCheck.Invalid -> {
                 resultLabel.foreground = JBColor.RED

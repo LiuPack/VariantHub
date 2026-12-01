@@ -21,6 +21,8 @@ import org.liupack.varianthub.build.GradleCommandBuilder
 import org.liupack.varianthub.build.GradleCommandRequest
 import org.liupack.varianthub.build.GradleCommandResult
 import org.liupack.varianthub.build.GradleOutputParser
+import org.liupack.varianthub.build.JavaCompatibilityHint
+import org.liupack.varianthub.build.StaleApkPolicy
 import org.liupack.varianthub.model.ApkArtifact
 import org.liupack.varianthub.model.BuildOutcome
 import org.liupack.varianthub.model.ReleaseVariant
@@ -95,6 +97,7 @@ class BuildProgressTask(
             sink.println("> " + command.describe())
             indicator.text = VariantHubBundle.message("build.running")
 
+            val jdkMismatch = java.util.concurrent.atomic.AtomicBoolean(false)
             val runResult = GradleBuildRunner().run(
                 command = command,
                 logFile = logFile,
@@ -102,6 +105,7 @@ class BuildProgressTask(
                 cancellation = cancellation,
                 listener = object : BuildOutputListener {
                     override fun onLine(line: String) {
+                        if (JavaCompatibilityHint.isJdkMismatch(line)) jdkMismatch.set(true)
                         parser.consume(line)
                         sink.println(line)
                         indicator.text2 = line.trim().take(120)
@@ -118,6 +122,10 @@ class BuildProgressTask(
             )
             val exitCode = (runResult as? BuildRunResult.Completed)?.exitCode ?: -1
             val cancelled = (runResult as? BuildRunResult.Completed)?.cancelled ?: false
+            if (jdkMismatch.get()) {
+                sink.error(VariantHubBundle.message("build.jdkMismatch"))
+                notifyError(VariantHubBundle.message("build.jdkMismatch"))
+            }
 
             val parse = parser.snapshot()
             val failedTasks = parse.taskStates
@@ -135,10 +143,26 @@ class BuildProgressTask(
                         sink.error(VariantHubBundle.message("build.taskFailed", variant.name))
                         continue
                     }
-                    when (val located = ApkLocator().locate(variant, startTime)) {
-                        is ApkLocateOutcome.Found -> located.apks.forEach { apk ->
-                            artifacts += ApkArtifactFactory.create(variant, apk)
-                            sink.println(VariantHubBundle.message("build.foundApk", apk.file.toString()))
+                    val taskState = parse.taskStates[variant.assembleTask]
+                    when (
+                        val located = ApkLocator().locate(
+                            variant = variant,
+                            buildStartedAt = startTime,
+                            allowUnsigned = variant.modulePath in plan.allowUnsignedModulePaths,
+                        )
+                    ) {
+                        is ApkLocateOutcome.Found -> {
+                            val acceptable = located.apks.filter { apk ->
+                                StaleApkPolicy.isAcceptable(apk.stale, taskState)
+                            }
+                            if (acceptable.size < located.apks.size) {
+                                failures += "${variant.name}: STALE_APK"
+                                sink.error(VariantHubBundle.message("build.staleSkipped", variant.name))
+                            }
+                            acceptable.forEach { apk ->
+                                artifacts += ApkArtifactFactory.create(variant, apk)
+                                sink.println(VariantHubBundle.message("build.foundApk", apk.file.toString()))
+                            }
                         }
                         is ApkLocateOutcome.Missing -> {
                             failures += "${variant.name}: ${located.failure}"

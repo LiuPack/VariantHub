@@ -33,6 +33,10 @@ class BuildResultDialog(
     private val failedTasks: Set<String> =
         outcome.taskResults.filterValues { it == org.liupack.varianthub.model.TaskState.FAILED }.keys
 
+    private val artifactModel = ArtifactTableModel(outcome.apks)
+    private val table = JBTable(artifactModel)
+    private val copyShaButton = JButton(VariantHubBundle.message("result.copySha256")).apply { isEnabled = false }
+
     init {
         title = VariantHubBundle.message("result.title")
         setSize(900, 520)
@@ -42,7 +46,7 @@ class BuildResultDialog(
     override fun createCenterPanel(): JComponent = JPanel(BorderLayout()).apply {
         preferredSize = Dimension(880, 460)
         add(JBLabel(summaryText()), BorderLayout.NORTH)
-        add(JBScrollPane(JBTable(ArtifactTableModel(outcome.apks))), BorderLayout.CENTER)
+        add(JBScrollPane(table), BorderLayout.CENTER)
         if (outcome.failures.isNotEmpty()) {
             val failuresArea = javax.swing.JTextArea(outcome.failures.joinToString("\n")).apply {
                 isEditable = false
@@ -70,6 +74,12 @@ class BuildResultDialog(
                 }
             })
         }
+        add(copyShaButton.apply {
+            addActionListener { copySelectedSha() }
+        })
+        table.selectionModel.addListSelectionListener {
+            copyShaButton.isEnabled = table.selectedRow >= 0
+        }
         zipPath?.let { zip ->
             add(JButton(VariantHubBundle.message("result.openZipDir")).apply {
                 addActionListener { ShowFilePathAction.openFile(zip.toFile()) }
@@ -85,6 +95,13 @@ class BuildResultDialog(
 
     override fun createActions(): Array<javax.swing.Action> =
         arrayOf(cancelAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("result.close")) })
+
+    private fun copySelectedSha() {
+        val row = table.selectedRow
+        if (row < 0) return
+        val artifact = artifactModel.artifactAt(table.convertRowIndexToModel(row))
+        CopyPasteManager.getInstance().setContents(StringSelection(artifact.sha256))
+    }
 
     private fun summaryText(): String {
         val status = if (outcome.cancelled) {
@@ -107,6 +124,8 @@ class BuildResultDialog(
     }
 
     private class ArtifactTableModel(private val artifacts: List<ApkArtifact>) : AbstractTableModel() {
+        fun artifactAt(index: Int): ApkArtifact = artifacts[index]
+
         override fun getRowCount(): Int = artifacts.size
 
         override fun getColumnCount(): Int = COLUMNS.size

@@ -120,6 +120,11 @@ object BuildPlanFactory {
         if (issues.any { it.severity == IssueSeverity.ERROR }) {
             return BuildPlanOutcome.Rejected(issues)
         }
-        return BuildPlanOutcome.Ready(BuildPlan(tasks, injections, secrets, zipName, entryNames))
+        val allowUnsignedModules = byModule.keys
+            .filter { modulePath -> (choices[modulePath] ?: SigningChoice.Project) is SigningChoice.Unsigned }
+            .toSet()
+        return BuildPlanOutcome.Ready(
+            BuildPlan(tasks, injections, secrets, zipName, entryNames, allowUnsignedModules),
+        )
     }
 }

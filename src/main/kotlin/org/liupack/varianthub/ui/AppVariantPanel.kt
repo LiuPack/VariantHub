@@ -22,10 +22,12 @@ import javax.swing.event.DocumentListener
  */
 class AppVariantPanel(
     discovery: DiscoveryResult,
+    private val refreshDiscovery: () -> DiscoveryResult,
     private val onSelectionChanged: (selected: Int, total: Int) -> Unit,
 ) : JPanel(BorderLayout()) {
 
-    private val tableModel = AppVariantTableModel(discovery.apps)
+    private var tableModel = AppVariantTableModel(discovery.apps)
+    private var tableConfigured = false
     private val table = JBTable(tableModel)
     private val countLabel = JBLabel()
     private val searchField = JBTextField()
@@ -71,11 +73,28 @@ class AppVariantPanel(
             addActionListener { tableModel.selectAllVisible(false); refreshCount() }
         })
         add(JButton(VariantHubBundle.message("ui.action.refresh")).apply {
-            addActionListener { applyFilter(); refreshCount() }
+            addActionListener { refreshFromModel() }
         })
     }
 
+    /** 刷新按钮：重新读取 Android 模型（新加 flavor / 重新 Sync 后需要）。 */
+    private fun refreshFromModel() {
+        val fresh = runCatching { refreshDiscovery() }.getOrNull()
+        if (fresh == null) {
+            applyFilter()
+            return
+        }
+        tableModel = AppVariantTableModel(fresh.apps)
+        table.model = tableModel
+        tableConfigured = false
+        configureTable()
+        applyFilter()
+        refreshCount()
+    }
+
     private fun configureTable() {
+        if (tableConfigured) return
+        tableConfigured = true
         table.rowHeight = 24
         table.setShowGrid(false)
         table.intercellSpacing = Dimension(0, 0)

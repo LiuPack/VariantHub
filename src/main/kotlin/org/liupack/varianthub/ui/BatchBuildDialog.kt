@@ -80,7 +80,7 @@ class BatchBuildDialog(
 
     override fun createCenterPanel(): JComponent {
         val tabs = JTabbedPane()
-        val appPanel = AppVariantPanel(discovery) { _, _ ->
+        val appPanel = AppVariantPanel(discovery, refreshDiscovery = { reDiscover() }) { _, _ ->
             SwingUtilities.invokeLater {
                 outputPanel?.updatePreviews()
                 updateState()
@@ -188,7 +188,12 @@ class BatchBuildDialog(
             ),
         )
         lastValidation = result
-        statusLabel.text = if (result.issues.isEmpty()) {
+        val counts = VariantHubBundle.message(
+            "ui.status.counts",
+            selected.size,
+            selected.map { it.assembleTask }.distinct().size,
+        )
+        val detail = if (result.issues.isEmpty()) {
             VariantHubBundle.message("ui.status.ok", selected.size)
         } else {
             VariantHubBundle.message(
@@ -198,6 +203,7 @@ class BatchBuildDialog(
                 result.issues.first().message,
             )
         }
+        statusLabel.text = counts + " · " + detail
         statusLabel.foreground = if (result.hasError) JBColor.RED else JBColor.foreground()
         isOKActionEnabled = !result.hasError && selected.isNotEmpty()
     }
@@ -248,6 +254,9 @@ class BatchBuildDialog(
             }
         }
     }
+
+    private fun reDiscover(): DiscoveryResult =
+        runCatching { AndroidTargetDiscovery.forProject(project).discover() }.getOrDefault(discovery)
 
     private fun projectName(): String = project.name.ifBlank { "project" }
 
