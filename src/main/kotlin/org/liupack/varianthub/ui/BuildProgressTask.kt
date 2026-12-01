@@ -306,9 +306,18 @@ class BuildProgressTask(
         failures: MutableList<String>,
     ) {
         if (artifacts.isEmpty()) return
-        val jar = ApkSignatureVerifier.findApksignerJar(ApkSignatureVerifier.resolveSdkRoot())
+        val projectBase = project.basePath?.let { java.io.File(it) }
+        val ideSdk = org.liupack.varianthub.discovery.AndroidSdkLocator.sdkRoot(project)
+        val sdkRoot = ApkSignatureVerifier.resolveSdkRoot(projectBase = projectBase, ideSdkPath = ideSdk)
+        val jar = ApkSignatureVerifier.findApksignerJar(sdkRoot)
         if (jar == null) {
             sink.error(VariantHubBundle.message("build.verifySkipped"))
+            sink.println(
+                VariantHubBundle.message(
+                    "build.verifySearched",
+                    ApkSignatureVerifier.triedPaths(projectBase = projectBase, ideSdkPath = ideSdk).joinToString(", "),
+                ),
+            )
             return
         }
         val java = ApkSignatureVerifier.javaExecutable()

@@ -3,6 +3,7 @@ package org.liupack.varianthub.build
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
 
 /**
  * 可选的构建后签名复核：调用 Android SDK 的 `apksigner` 校验产物证书。
@@ -17,12 +18,52 @@ data class SignatureCheckResult(
 
 object ApkSignatureVerifier {
 
-    /** 从常见环境变量推测 Android SDK 根目录。 */
-    fun resolveSdkRoot(env: Map<String, String> = System.getenv()): File? {
-        val candidates = listOf("ANDROID_SDK_ROOT", "ANDROID_HOME", "ANDROID_SDK_HOME")
-        return candidates.firstNotNullOfOrNull { key ->
-            env[key]?.takeIf { it.isNotBlank() }?.let { File(it) }?.takeIf { it.isDirectory }
+    /**
+     * 按优先级列出候选 SDK 根目录，并过滤出"看起来像 SDK"的目录。
+     *
+     * 顺序：IDE 设置 → 工程的 local.properties(`sdk.dir`) → 环境变量。
+     */
+    fun resolveSdkRoot(
+        env: Map<String, String> = System.getenv(),
+        projectBase: File? = null,
+        ideSdkPath: File? = null,
+    ): File? = candidates(env, projectBase, ideSdkPath).firstOrNull { looksLikeSdk(it) }
+
+    fun triedPaths(
+        env: Map<String, String> = System.getenv(),
+        projectBase: File? = null,
+        ideSdkPath: File? = null,
+    ): List<String> = candidates(env, projectBase, ideSdkPath).map { it.absolutePath }
+
+    private fun candidates(env: Map<String, String>, projectBase: File?, ideSdkPath: File?): List<File> {
+        val result = LinkedHashSet<File>()
+        ideSdkPath?.let { result.add(it) }
+        projectBase?.let { base -> localPropertiesSdkDir(base)?.let { result.add(it) } }
+        env["ANDROID_HOME"]?.takeIf { it.isNotBlank() }?.let { result.add(File(it)) }
+        env["ANDROID_SDK_ROOT"]?.takeIf { it.isNotBlank() }?.let { result.add(File(it)) }
+        // ANDROID_SDK_HOME 在 Windows 上常指向"SDK 的父目录"（AVD home），顺带试 <home>/Sdk
+        env["ANDROID_SDK_HOME"]?.takeIf { it.isNotBlank() }?.let { home ->
+            result.add(File(home))
+            result.add(File(home, "Sdk"))
         }
+        return result.toList()
+    }
+
+    /** 读取工程根目录 `local.properties` 的 `sdk.dir`（缺失或不可读返回 null）。 */
+    fun localPropertiesSdkDir(projectBase: File): File? {
+        val file = File(projectBase, "local.properties")
+        if (!file.isFile) return null
+        return runCatching {
+            val properties = Properties()
+            file.inputStream().use { properties.load(it) }
+            val raw = properties.getProperty("sdk.dir")?.trim()
+            if (raw.isNullOrEmpty()) null else File(raw)
+        }.getOrNull()
+    }
+
+    private fun looksLikeSdk(dir: File): Boolean {
+        if (!dir.isDirectory) return false
+        return File(dir, "build-tools").isDirectory || File(dir, "platform-tools").isDirectory
     }
 
     /** 在 `<sdk>/build-tools/<version>/lib/apksigner.jar` 中挑一个（取版本号最大的目录）。 */

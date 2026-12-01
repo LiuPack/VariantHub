@@ -36,7 +36,8 @@ class ApkSignatureVerifierTest {
 
     @Test
     fun resolvesSdkRootFromEnvironment() {
-        val dir = tmp.newFolder("sdk")
+        // 必须是"看起来像 SDK"的目录（含 build-tools 或 platform-tools），否则会被跳过
+        val dir = tmp.newFolder("sdk").apply { java.io.File(this, "build-tools").mkdirs() }
         val root = ApkSignatureVerifier.resolveSdkRoot(mapOf("ANDROID_SDK_ROOT" to dir.absolutePath))
         assertNotNull(root)
         assertEquals(dir.absolutePath, root!!.absolutePath)
