@@ -7,7 +7,8 @@
 
     <vendor url="https://github.com/LiuPack">LiuPack</vendor>
 
-    <description><![CDATA[
+    <!-- 插件市场/验证器要求：description 必须以拉丁字符开头且至少 40 个字符 -->
+    <description><![CDATA[VariantHub builds multiple release APKs in one Gradle call inside Android Studio.
         <p>VariantHub 在 Android Studio 内批量构建 Release APK：多选 app、多选 release flavor，定义并校验签名，
         用一次 Gradle 调用完成全部 assemble 任务，最后按模板重命名并打成一个 zip。</p>
         <ul>

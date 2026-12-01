@@ -66,13 +66,10 @@ class BuildProgressTask(
         // IDE 关闭 / 项目释放时自动取消构建（进程被杀、临时文件清理）
         val cancellation = BuildCancellation()
         val cancelOnDispose = com.intellij.openapi.Disposable { cancellation.cancel() }
+        // 直接注册；若项目已释放会抛异常，这里静默降级（避免使用已废弃的 Disposer.isDisposed）
         val disposeRegistered = runCatching {
-            if (!com.intellij.openapi.util.Disposer.isDisposed(project)) {
-                com.intellij.openapi.util.Disposer.register(project, cancelOnDispose)
-                true
-            } else {
-                false
-            }
+            com.intellij.openapi.util.Disposer.register(project, cancelOnDispose)
+            true
         }.getOrDefault(false)
 
         val outputDir = Path.of(settings.outputDir)
@@ -328,11 +325,7 @@ class BuildProgressTask(
         }
     }
 
-    private fun pluginVersion(): String = runCatching {
-        com.intellij.ide.plugins.PluginManager.getPlugin(
-            com.intellij.openapi.extensions.PluginId.getId("org.liupack.VariantHub"),
-        )?.version
-    }.getOrNull() ?: "unknown"
+    private fun pluginVersion(): String = org.liupack.varianthub.VariantHubInfo.VERSION
 
     private fun notifyResult(outcome: BuildOutcome, zipPath: Path?) {
         val type = when {

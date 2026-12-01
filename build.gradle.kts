@@ -30,6 +30,15 @@ tasks.test {
 }
 
 intellijPlatform {
+    // 目标 IDE 固定 AI-262：只要「插件结构合法 + 兼容性通过」即视为验证通过；
+    // deprecated / scheduled-for-removal / internal API 使用记录为告警，不阻断构建。
+    pluginVerification {
+        failureLevel = listOf(
+            org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel.INVALID_PLUGIN,
+            org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+        )
+    }
+
     pluginConfiguration {
         ideaVersion {
             sinceBuild = "262"
