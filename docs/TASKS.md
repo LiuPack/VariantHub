@@ -331,6 +331,20 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 
 测试总量：**35 个测试类 / 219 个用例**（2 个 E2E 跳过），0 失败。
 
+### 发布收尾（2026-12-01）
+
+| 项 | 结果 |
+|---|---|
+| `verifyPlugin`（AC8） | ✅ **BUILD SUCCESSFUL**，判定 `Compatible`（目标平台 AI-262.10968.63.2623，验证耗时 97s） |
+| 内部 API 用法 | ✅ 清零（原 `PluginManager.getPlugin` 已换为 `VariantHubInfo.VERSION` + 与 gradle.properties 同步的单测） |
+| 遗留告警 | 2 scheduled-for-removal + 1 deprecated（`ShowFilePathAction.openFile`），已按"目标 IDE 固定 262"策略降级为非阻断 |
+| 版本 | `1.0.0`（gradle.properties / CHANGELOG / VariantHubInfo 三处一致，单测保证） |
+| 产物 | `build/distributions/VariantHub-1.0.0.zip`（约 350 KB） |
+| 测试 | 37 个测试类 / **232 个用例**，0 失败（2 个 E2E 按需跳过） |
+
+**仍建议人工确认**：AC7（用最新构建开一次对话框后检查 `.idea/variantHub.xml` 无口令）、E2E 矩阵剩余项（`--offline`、中文路径、partial 对比）、业务工程里内容错配的旧 zip 建议删除。
+
+
 
 
 
