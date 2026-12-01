@@ -31,6 +31,14 @@
 - zip：`{projectName} {version} {buildType} {yyyyMMdd} {HHmm} {yyyyMMdd-HHmmss} {count}`
 - 条目：`{app} {modulePath} {variant} {flavors} {buildType} {versionName} {versionCode} {applicationId} {index}`
 
+## 本地化（i18n）
+
+- 基础资源 `src/main/resources/messages/VariantHubBundle.properties` 为**英文**，`VariantHubBundle_zh_CN.properties` 为**中文**；IDE 语言为中文时自动使用中文文案。
+- 代码中所有界面文案（含表头、状态、提示）都经 `VariantHubBundle.message("key", args)` 获取，请勿在代码里写死中英文。
+- 新增语言：复制 `_zh_CN` 为 `VariantHubBundle_<locale>.properties` 并翻译。
+- `BundleConsistencyTest` 会校验：基础文件不含中日韩字符、两种语言键集合完全一致、占位符 `{0}` 一致、无空值。
+- 诊断日志（`idea.log`、构建日志、生成的 init 脚本注释）不参与本地化，仍是中文技术输出。
+
 ## 安全边界
 
 - 口令只存在于内存与 IDE PasswordSafe；Gradle 通过 **临时 properties 文件** `-Pvh.secretsFile` 读取，构建结束（含取消、异常、IDE 退出）即删除

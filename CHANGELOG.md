@@ -17,6 +17,10 @@
 - 设置：`.idea/variantHub.xml` + IDE PasswordSafe（可选记住密码）
 - 可选附加项（默认关闭）：mapping 文件、`SHA256SUMS.txt`、`build-info.json`
 
+### Changed
+
+- 国际化：界面文案改为英文基础包 + 中文 `_zh_CN`；表头、状态、签名方式等硬编码文案全部入 bundle
+
 ### Security
 
 - 口令不进命令行、init 脚本、settings XML、日志与 zip；临时 secrets 文件用后即删并注册 shutdown hook
