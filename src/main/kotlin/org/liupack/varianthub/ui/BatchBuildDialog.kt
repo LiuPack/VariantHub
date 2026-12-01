@@ -43,7 +43,7 @@ class BatchBuildDialog(
     private val discovery: DiscoveryResult = runCatching {
         AndroidTargetDiscovery.forProject(project).discover()
     }.getOrElse { error ->
-        log.error("VariantHub：读取 Android 模型失败", error)
+        log.error("VariantHub: failed to read the Android model", error)
         DiscoveryResult(
             apps = emptyList(),
             issues = listOf(
@@ -162,8 +162,10 @@ class BatchBuildDialog(
         }
     }
 
-    override fun createActions() =
-        arrayOf(okAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("ui.startBuild")) }, cancelAction)
+    override fun createActions() = arrayOf(
+        okAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("ui.startBuild")) },
+        cancelAction.apply { putValue(javax.swing.Action.NAME, VariantHubBundle.message("ui.cancel")) },
+    )
 
     private fun createStatusBar(): JPanel = JPanel(BorderLayout()).apply {
         border = javax.swing.BorderFactory.createEmptyBorder(4, 8, 2, 8)
@@ -268,8 +270,8 @@ class BatchBuildDialog(
 
     private fun logDiscovery() {
         log.info(
-            "VariantHub 发现结果：${discovery.apps.size} 个应用 / ${discovery.variantCount} 个 release 变体 / " +
-                "${discovery.issues.size} 条问题",
+            "VariantHub discovery: ${discovery.apps.size} app(s) / ${discovery.variantCount} release variant(s) / " +
+                "${discovery.issues.size} issue(s)",
         )
         discovery.apps.forEach { app ->
             log.info("  ${app.modulePath} (${app.moduleName}) -> ${app.variants.joinToString(",") { it.name }}")

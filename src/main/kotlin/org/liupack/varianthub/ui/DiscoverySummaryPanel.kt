@@ -44,7 +44,11 @@ class DiscoverySummaryPanel(result: DiscoveryResult) : JPanel(BorderLayout()) {
                 appendLine()
                 appendLine(VariantHubBundle.message("ui.discovery.issues"))
                 for (issue in result.issues) {
-                    val tag = if (issue.severity == IssueSeverity.ERROR) "ERROR" else "WARN"
+                    val tag = if (issue.severity == IssueSeverity.ERROR) {
+                        VariantHubBundle.message("discovery.severity.error")
+                    } else {
+                        VariantHubBundle.message("discovery.severity.warning")
+                    }
                     appendLine("[$tag] ${issue.message}")
                 }
             }

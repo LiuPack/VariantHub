@@ -36,7 +36,7 @@ class SyncedAndroidModelReader(private val project: Project) : AndroidModelReade
         val kind = androidProject.projectType.toKind()
 
         log.info(
-            "VariantHub 模型: module=${module.name} kind=$kind path=$gradlePath " +
+            "VariantHub model: module=${module.name} kind=$kind path=$gradlePath " +
                 "ideVariants=${ideVariants.size} coreVariants=${coreVariants.size} " +
                 "selected=${model.selectedVariantName}",
         )

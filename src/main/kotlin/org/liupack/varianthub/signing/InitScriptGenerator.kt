@@ -88,7 +88,7 @@ object InitScriptGenerator {
 |        if (cfg.overrideFlavors) {
 |            android.productFlavors.all { it.signingConfig = sc }
 |        }
-|        logger.lifecycle('VariantHub: 已为 ' + proj.path + ' 注入 release 签名配置 $CONFIG_NAME')
+|        logger.lifecycle('VariantHub: injected release signing config $CONFIG_NAME into ' + proj.path)
 |    }
 |}
 """.trimMargin()

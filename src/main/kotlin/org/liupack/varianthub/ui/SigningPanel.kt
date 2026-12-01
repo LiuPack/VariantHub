@@ -31,6 +31,7 @@ import javax.swing.DefaultListModel
 import javax.swing.JButton
 import javax.swing.JCheckBox
 import javax.swing.JComboBox
+import javax.swing.JList
 import javax.swing.JPanel
 import javax.swing.JSplitPane
 import javax.swing.event.DocumentEvent
@@ -53,8 +54,8 @@ class SigningPanel(
     private val storePasswordField = JBPasswordField()
     private val keyPasswordField = JBPasswordField()
     private val rememberCheck = JCheckBox(VariantHubBundle.message("signing.rememberPassword"))
-    private val v1Check = JCheckBox("V1 (Jar Signature)")
-    private val v2Check = JCheckBox("V2 (APK Signature Scheme v2)")
+    private val v1Check = JCheckBox(VariantHubBundle.message("signing.v1"))
+    private val v2Check = JCheckBox(VariantHubBundle.message("signing.v2"))
     private val resultLabel = JBLabel()
     private val listModel = DefaultListModel<SigningProfile>()
     private val profileList = JBList(listModel)
@@ -68,6 +69,20 @@ class SigningPanel(
         if (listModel.size > 0) {
             profileList.selectedIndex = 0
             loadProfile(listModel.getElementAt(0))
+        }
+        profileList.cellRenderer = object : javax.swing.DefaultListCellRenderer() {
+            override fun getListCellRendererComponent(
+                list: JList<*>?,
+                value: Any?,
+                index: Int,
+                isSelected: Boolean,
+                cellHasFocus: Boolean,
+            ): java.awt.Component {
+                val profile = value as? SigningProfile
+                val label = profile?.name?.takeIf { it.isNotBlank() }
+                    ?: VariantHubBundle.message("signing.unnamedProfile")
+                return super.getListCellRendererComponent(list, label, index, isSelected, cellHasFocus)
+            }
         }
         profileList.addListSelectionListener { event ->
             if (!event.valueIsAdjusting) {

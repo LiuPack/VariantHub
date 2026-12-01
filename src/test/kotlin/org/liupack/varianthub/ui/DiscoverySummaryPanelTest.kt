@@ -45,7 +45,8 @@ class DiscoverySummaryPanelTest {
         val text = DiscoverySummaryPanel.buildText(
             DiscoveryResult(emptyList(), listOf(Issue(IssueSeverity.ERROR, "未同步"))),
         )
-        assertTrue(text.contains("[ERROR]"))
+        val tag = org.liupack.varianthub.VariantHubBundle.message("discovery.severity.error")
+        assertTrue("应包含本地化的错误标记，实际: " + text, text.contains("[" + tag + "]"))
         assertTrue(text.contains("未同步"))
     }
 
