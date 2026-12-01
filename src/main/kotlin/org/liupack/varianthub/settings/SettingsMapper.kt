@@ -23,6 +23,8 @@ object SettingsMapper {
         output.outputDir = state.outputDir
         output.continueOnFailure = state.continueOnFailure
         output.packPartial = state.packPartial
+        output.groupByApp = state.groupByApp
+        output.verifySignatures = state.verifySignatures
         output.includeMappings = state.includeMappings
         output.includeChecksums = state.includeChecksums
         output.compression = runCatching { ZipCompression.valueOf(state.compression) }
@@ -56,6 +58,8 @@ object SettingsMapper {
         state.outputDir = output.outputDir
         state.continueOnFailure = output.continueOnFailure
         state.packPartial = output.packPartial
+        state.groupByApp = output.groupByApp
+        state.verifySignatures = output.verifySignatures
         state.includeMappings = output.includeMappings
         state.includeChecksums = output.includeChecksums
         state.compression = output.compression.name

@@ -36,6 +36,8 @@ object BuildPlanFactory {
         entryTemplate: String,
         now: ZonedDateTime,
         overrideFlavors: Boolean = false,
+        /** true 且条目模板未含 "/" 时，自动加 `app/` 前缀。 */
+        groupByApp: Boolean = false,
     ): BuildPlanOutcome {
         val issues = mutableListOf<Issue>()
         if (selected.isEmpty()) {
@@ -114,7 +116,9 @@ object BuildPlanFactory {
                     "entry-$index.apk"
                 }
             }
-            allocator.allocate(NameSanitizer.sanitize(rendered, maxLength = 180))
+            val sanitized = NameSanitizer.sanitizeEntryPath(rendered, maxLength = 180)
+            val withLayout = if (groupByApp && !sanitized.contains('/')) variant.app + "/" + sanitized else sanitized
+            allocator.allocate(withLayout)
         }
 
         if (issues.any { it.severity == IssueSeverity.ERROR }) {

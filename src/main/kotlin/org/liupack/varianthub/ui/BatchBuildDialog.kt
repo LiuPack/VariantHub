@@ -125,6 +125,7 @@ class BatchBuildDialog(
             zipTemplate = settings.zipNameTemplate,
             entryTemplate = settings.entryNameTemplate,
             now = ZonedDateTime.now(),
+            groupByApp = settings.groupByApp,
         )
         when (planOutcome) {
             is BuildPlanOutcome.Rejected -> {

@@ -41,6 +41,8 @@ class OutputPanel(
     private val entryPreview = JBLabel()
     private val continueCheck = JCheckBox(VariantHubBundle.message("ui.output.continueOnFailure"), settings.continueOnFailure)
     private val partialCheck = JCheckBox(VariantHubBundle.message("ui.output.packPartial"), settings.packPartial)
+    private val groupByAppCheck = JCheckBox(VariantHubBundle.message("ui.output.groupByApp"), settings.groupByApp)
+    private val verifySignaturesCheck = JCheckBox(VariantHubBundle.message("ui.output.verifySignatures"), settings.verifySignatures)
     private val mappingsCheck = JCheckBox(VariantHubBundle.message("ui.output.mappings"), settings.includeMappings)
     private val checksumsCheck = JCheckBox(VariantHubBundle.message("ui.output.checksums"), settings.includeChecksums)
     private val compressionCombo = JComboBox(ZipCompression.values()).apply { selectedItem = settings.compression }
@@ -55,6 +57,8 @@ class OutputPanel(
         extraArgsField.document.addDocumentListener(watch(extraArgsField) { settings.extraGradleArgs = it })
         continueCheck.addActionListener { settings.continueOnFailure = continueCheck.isSelected; onChanged() }
         partialCheck.addActionListener { settings.packPartial = partialCheck.isSelected; onChanged() }
+        groupByAppCheck.addActionListener { settings.groupByApp = groupByAppCheck.isSelected; onChanged() }
+        verifySignaturesCheck.addActionListener { settings.verifySignatures = verifySignaturesCheck.isSelected; onChanged() }
         mappingsCheck.addActionListener { settings.includeMappings = mappingsCheck.isSelected; onChanged() }
         checksumsCheck.addActionListener { settings.includeChecksums = checksumsCheck.isSelected; onChanged() }
         offlineCheck.addActionListener { settings.offline = offlineCheck.isSelected; onChanged() }
@@ -94,6 +98,8 @@ class OutputPanel(
         .addLabeledComponent(JBLabel(VariantHubBundle.message("ui.output.outputDir")), createOutputDirRow())
         .addComponent(continueCheck)
         .addComponent(partialCheck)
+        .addComponent(groupByAppCheck)
+        .addComponent(verifySignaturesCheck)
         .addComponent(mappingsCheck)
         .addComponent(checksumsCheck)
         .addLabeledComponent(JBLabel(VariantHubBundle.message("ui.output.compression")), compressionCombo)

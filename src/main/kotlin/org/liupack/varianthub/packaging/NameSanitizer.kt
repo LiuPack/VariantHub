@@ -33,5 +33,16 @@ object NameSanitizer {
         return cleaned
     }
 
+    /**
+     * 清洗 zip 条目路径：保留 `/` 作为目录分隔，逐段清洗，丢弃空段与 `.`/`..`。
+     */
+    fun sanitizeEntryPath(path: String, maxLength: Int = DEFAULT_MAX_LENGTH): String {
+        val segments = path.split('/')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it != "." && it != ".." }
+        if (segments.isEmpty()) return sanitize(path, maxLength)
+        return segments.joinToString("/") { segment -> sanitize(segment, maxLength = maxLength) }
+    }
+
     private const val DEFAULT_MAX_LENGTH = 120
 }

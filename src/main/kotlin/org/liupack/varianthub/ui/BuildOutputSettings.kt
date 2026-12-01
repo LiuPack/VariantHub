@@ -12,6 +12,10 @@ data class BuildOutputSettings(
     var continueOnFailure: Boolean = true,
     /** 有变体失败时仍打包已成功项（zip 会跳过失败项并加 -partial 后缀）。 */
     var packPartial: Boolean = true,
+    /** 按 app 建子目录（条目名自动加 app/ 前缀）。 */
+    var groupByApp: Boolean = false,
+    /** 构建后用 apksigner 复核签名（需本机 Android SDK build-tools）。 */
+    var verifySignatures: Boolean = false,
     var includeMappings: Boolean = false,
     var includeChecksums: Boolean = false,
     var compression: ZipCompression = ZipCompression.STORED,

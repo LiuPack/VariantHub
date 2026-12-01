@@ -37,6 +37,21 @@ class NameSanitizerTest {
     }
 
     @Test
+    fun keepsDirectorySeparatorsInEntryPath() {
+        assertEquals("appPos/aliRelease.apk", NameSanitizer.sanitizeEntryPath("appPos/aliRelease.apk"))
+    }
+
+    @Test
+    fun sanitizesEachPathSegment() {
+        assertEquals("appPos/ab.apk", NameSanitizer.sanitizeEntryPath("app:Pos/a?b.apk"))
+    }
+
+    @Test
+    fun dropsDotSegments() {
+        assertEquals("appPos/x.apk", NameSanitizer.sanitizeEntryPath("appPos/../x.apk"))
+    }
+
+    @Test
     fun keepsChineseNames() {
         val result = NameSanitizer.sanitize("中文包名-v1.0.apk")
         assertEquals("中文包名-v1.0.apk", result)

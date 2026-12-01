@@ -93,6 +93,14 @@ class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
         fireTableDataChanged()
     }
 
+    /** 按 app 批量勾选/取消（模块路径精确匹配）。 */
+    fun selectApp(modulePath: String, selectedNow: Boolean) {
+        allRows.filter { it.app.modulePath == modulePath }.forEach { row ->
+            if (selectedNow) selected.add(row.key) else selected.remove(row.key)
+        }
+        fireTableDataChanged()
+    }
+
     fun selectedCount(): Int = selected.size
 
     fun totalCount(): Int = allRows.size

@@ -52,6 +52,7 @@ class BuildPlanFactoryTest {
         profiles: List<SigningProfile> = listOf(profile),
         passwords: Map<String, StoredSecret> = mapOf("p1" to StoredSecret("store-pass", "key-pass")),
         entryTemplate: String = "{app}-{variant}-{versionName}.apk",
+        groupByApp: Boolean = false,
     ) = BuildPlanFactory.create(
         projectName = "szpos-android",
         selected = selected,
@@ -62,6 +63,7 @@ class BuildPlanFactoryTest {
         zipTemplate = "{projectName}-{version}-{yyyyMMdd}.zip",
         entryTemplate = entryTemplate,
         now = now,
+        groupByApp = groupByApp,
     )
 
     @Test
@@ -160,6 +162,20 @@ class BuildPlanFactoryTest {
     fun rendersZipNameFromTemplate() {
         val built = (plan() as BuildPlanOutcome.Ready).plan
         assertEquals("szpos-android-3.4.36-20261130.zip", built.zipName)
+    }
+
+    @Test
+    fun groupsEntriesByAppWhenRequested() {
+        val outcome = plan(groupByApp = true)
+        val built = (outcome as BuildPlanOutcome.Ready).plan
+        assertEquals(listOf("appPos/appPos-aliRelease-3.4.36.apk"), built.entryNames)
+    }
+
+    @Test
+    fun leavesTemplateWithSlashUntouched() {
+        val outcome = plan(entryTemplate = "{app}/{variant}.apk", groupByApp = true)
+        val built = (outcome as BuildPlanOutcome.Ready).plan
+        assertEquals(listOf("appPos/aliRelease.apk"), built.entryNames)
     }
 
     @Test

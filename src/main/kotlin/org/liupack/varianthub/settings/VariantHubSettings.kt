@@ -32,6 +32,8 @@ class VariantHubSettings : PersistentStateComponent<VariantHubSettings.Snapshot>
         var outputDir: String = ""
         var continueOnFailure: Boolean = true
         var packPartial: Boolean = true
+        var groupByApp: Boolean = false
+        var verifySignatures: Boolean = false
         var includeMappings: Boolean = false
         var includeChecksums: Boolean = false
         var compression: String = "STORED"

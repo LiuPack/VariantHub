@@ -8,6 +8,7 @@ import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
 import org.liupack.varianthub.VariantHubBundle
 import org.liupack.varianthub.build.ApkArtifactFactory
+import org.liupack.varianthub.build.ApkSignatureVerifier
 import org.liupack.varianthub.build.ApkLocateOutcome
 import org.liupack.varianthub.build.ApkLocator
 import org.liupack.varianthub.build.BuildCancellation
@@ -62,6 +63,18 @@ class BuildProgressTask(
             notifyError(VariantHubBundle.message("build.locked"))
             return
         }
+        // IDE 关闭 / 项目释放时自动取消构建（进程被杀、临时文件清理）
+        val cancellation = BuildCancellation()
+        val cancelOnDispose = com.intellij.openapi.Disposable { cancellation.cancel() }
+        val disposeRegistered = runCatching {
+            if (!com.intellij.openapi.util.Disposer.isDisposed(project)) {
+                com.intellij.openapi.util.Disposer.register(project, cancelOnDispose)
+                true
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+
         val outputDir = Path.of(settings.outputDir)
         val logFile = outputDir.resolve("logs").resolve("build-" + TIMESTAMP.format(LocalDateTime.now()) + ".log")
         val workDir = Files.createTempDirectory("varianthub")
@@ -92,7 +105,6 @@ class BuildProgressTask(
             val sink = VariantHubConsole(project).also { console = it; it.open() }
             val redactor = Redactor().apply { plan.secrets.values.forEach { register(it) } }
             val parser = GradleOutputParser()
-            val cancellation = BuildCancellation()
 
             sink.println("> " + command.describe())
             indicator.text = VariantHubBundle.message("build.running")
@@ -172,6 +184,10 @@ class BuildProgressTask(
                 }
             }
 
+            if (settings.verifySignatures && !cancelled) {
+                indicator.text = VariantHubBundle.message("build.verifying")
+                verifySignatures(sink, artifacts, failures)
+            }
             val zipPath = packIfNeeded(indicator, artifacts, parse.result, cancelled, outputDir, workDir, sink)
             val outcome = BuildOutcome(
                 exitCode = exitCode,
@@ -187,6 +203,7 @@ class BuildProgressTask(
             console?.error(error.message ?: error.javaClass.simpleName)
             notifyError(error.message ?: error.javaClass.simpleName)
         } finally {
+            if (disposeRegistered) runCatching { com.intellij.openapi.util.Disposer.dispose(cancelOnDispose) }
             runCatching { secrets?.close() }
             runCatching { Files.deleteIfExists(workDir.resolve("variantHub-signing.gradle")) }
             runCatching { Files.deleteIfExists(workDir) }
@@ -281,6 +298,32 @@ class BuildProgressTask(
             is ZipPackResult.Failed -> {
                 sink.error(VariantHubBundle.message("build.packFailed", packed.failure.name, packed.detail))
                 null
+            }
+        }
+    }
+
+    /** 可选：用 apksigner 复核产物签名；失败记入 failures，不让构建结果失真。 */
+    private fun verifySignatures(
+        sink: VariantHubConsole,
+        artifacts: List<ApkArtifact>,
+        failures: MutableList<String>,
+    ) {
+        if (artifacts.isEmpty()) return
+        val jar = ApkSignatureVerifier.findApksignerJar(ApkSignatureVerifier.resolveSdkRoot())
+        if (jar == null) {
+            sink.error(VariantHubBundle.message("build.verifySkipped"))
+            return
+        }
+        val java = ApkSignatureVerifier.javaExecutable()
+        for (artifact in artifacts) {
+            val check = ApkSignatureVerifier.verify(java, jar, artifact.file)
+            if (check.valid) {
+                sink.println(
+                    VariantHubBundle.message("build.verifyOk", artifact.variant, check.certificateDn ?: "?"),
+                )
+            } else {
+                failures += "${artifact.variant}: SIGNATURE_INVALID"
+                sink.error(VariantHubBundle.message("build.verifyFailed", artifact.variant, check.detail))
             }
         }
     }

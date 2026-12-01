@@ -28,6 +28,8 @@ class AppVariantPanel(
 
     private var tableModel = AppVariantTableModel(discovery.apps)
     private var tableConfigured = false
+    private var apps = discovery.apps
+    private val appCombo = javax.swing.JComboBox<String>()
     private val table = JBTable(tableModel)
     private val countLabel = JBLabel()
     private val searchField = JBTextField()
@@ -66,6 +68,11 @@ class AppVariantPanel(
             override fun changedUpdate(e: DocumentEvent) = applyFilter()
         })
         add(searchField)
+        refreshAppCombo()
+        add(appCombo)
+        add(JButton(VariantHubBundle.message("ui.action.selectApp")).apply {
+            addActionListener { selectCurrentApp() }
+        })
         add(JButton(VariantHubBundle.message("ui.action.selectAll")).apply {
             addActionListener { tableModel.selectAllVisible(true); refreshCount() }
         })
@@ -84,6 +91,7 @@ class AppVariantPanel(
             applyFilter()
             return
         }
+        apps = fresh.apps
         tableModel = AppVariantTableModel(fresh.apps)
         table.model = tableModel
         tableConfigured = false
@@ -131,6 +139,18 @@ class AppVariantPanel(
 
     private fun applyFilter() {
         tableModel.filter(searchField.text)
+        refreshCount()
+    }
+
+    private fun refreshAppCombo() {
+        appCombo.removeAllItems()
+        apps.forEach { app -> appCombo.addItem(app.moduleName) }
+      }
+
+    private fun selectCurrentApp() {
+        val index = appCombo.selectedIndex
+        val app = apps.getOrNull(index) ?: return
+        tableModel.selectApp(app.modulePath, true)
         refreshCount()
     }
 
