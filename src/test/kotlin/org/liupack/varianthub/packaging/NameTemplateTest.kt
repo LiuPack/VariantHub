@@ -7,8 +7,8 @@ import org.junit.Test
 class NameTemplateTest {
 
     private val zipValues = mapOf(
-        "projectName" to "szpos-android",
-        "version" to "3.5.10",
+        "projectName" to "sample-android",
+        "version" to "1.2.3",
         "buildType" to "release",
         "yyyyMMdd" to "20261130",
         "HHmm" to "1130",
@@ -17,33 +17,33 @@ class NameTemplateTest {
     )
 
     private val entryValues = mapOf(
-        "app" to "appSelf",
-        "modulePath" to ":appSelf",
-        "variant" to "TongYongRelease",
-        "flavors" to "TongYong",
+        "app" to "appTwo",
+        "modulePath" to ":appTwo",
+        "variant" to "freeRelease",
+        "flavors" to "free",
         "buildType" to "release",
-        "versionName" to "3.5.10",
-        "versionCode" to "11301137",
-        "applicationId" to "com.ystpay.self",
+        "versionName" to "1.2.3",
+        "versionCode" to "10203",
+        "applicationId" to "com.example.app",
         "index" to "1",
     )
 
     @Test
     fun rendersZipNameWithVariables() {
         val result = NameTemplate.renderZip("{projectName}-{version}-{yyyyMMdd}-{HHmm}.zip", zipValues)
-        assertEquals(TemplateResult.Rendered("szpos-android-3.5.10-20261130-1130.zip"), result)
+        assertEquals(TemplateResult.Rendered("sample-android-1.2.3-20261130-1130.zip"), result)
     }
 
     @Test
     fun appendsZipExtensionWhenMissing() {
         val result = NameTemplate.renderZip("{projectName}-{count}", zipValues)
-        assertEquals(TemplateResult.Rendered("szpos-android-3.zip"), result)
+        assertEquals(TemplateResult.Rendered("sample-android-3.zip"), result)
     }
 
     @Test
     fun doesNotDuplicateZipExtension() {
         val result = NameTemplate.renderZip("{projectName}.ZIP", zipValues)
-        assertEquals(TemplateResult.Rendered("szpos-android.ZIP"), result)
+        assertEquals(TemplateResult.Rendered("sample-android.ZIP"), result)
     }
 
     @Test
@@ -58,7 +58,7 @@ class NameTemplateTest {
     @Test
     fun rendersEntryName() {
         val result = NameTemplate.renderEntry("{app}-{variant}-{versionName}.apk", entryValues)
-        assertEquals(TemplateResult.Rendered("appSelf-TongYongRelease-3.5.10.apk"), result)
+        assertEquals(TemplateResult.Rendered("appTwo-freeRelease-1.2.3.apk"), result)
     }
 
     @Test
@@ -70,6 +70,6 @@ class NameTemplateTest {
     @Test
     fun supportsFlattenedEntryLayout() {
         val result = NameTemplate.renderEntry("{app}/{variant}.apk", entryValues)
-        assertEquals(TemplateResult.Rendered("appSelf/TongYongRelease.apk"), result)
+        assertEquals(TemplateResult.Rendered("appTwo/freeRelease.apk"), result)
     }
 }

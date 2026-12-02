@@ -17,13 +17,13 @@ class GradleOutputParserTest {
     @Test
     fun parsesSuccessfulBuild() {
         val result = parse(
-            "> Task :appPos:preBuild",
-            "> Task :appPos:assembleAliRelease",
+            "> Task :appOne:preBuild",
+            "> Task :appOne:assembleOssRelease",
             "",
             "BUILD SUCCESSFUL in 12s",
         )
         assertEquals(BuildResultKind.SUCCESS, result.result)
-        assertEquals(TaskState.SUCCESS, result.taskStates[":appPos:assembleAliRelease"])
+        assertEquals(TaskState.SUCCESS, result.taskStates[":appOne:assembleOssRelease"])
         assertFalse(result.hasFailures)
         assertEquals(2, result.successfulTaskCount)
     }
@@ -54,20 +54,20 @@ class GradleOutputParserTest {
     @Test
     fun collectsMultipleFailuresWithContinue() {
         val result = parse(
-            "> Task :appPos:assembleAliRelease FAILED",
-            "> Task :appPda:assembleTongYongRelease FAILED",
-            "> Task :appSelf:assembleAliRelease",
+            "> Task :appOne:assembleOssRelease FAILED",
+            "> Task :appThree:assembleFreeRelease FAILED",
+            "> Task :appTwo:assembleOssRelease",
             "BUILD FAILED in 30s",
         )
         assertEquals(2, result.failedTasks.size)
-        assertEquals(TaskState.SUCCESS, result.taskStates[":appSelf:assembleAliRelease"])
+        assertEquals(TaskState.SUCCESS, result.taskStates[":appTwo:assembleOssRelease"])
         assertTrue(result.hasFailures)
     }
 
     @Test
     fun handlesWindowsLineEndings() {
-        val result = parse("> Task :a:assembleAliRelease \r", "BUILD SUCCESSFUL in 1s\r")
-        assertEquals(TaskState.SUCCESS, result.taskStates[":a:assembleAliRelease"])
+        val result = parse("> Task :a:assembleOssRelease \r", "BUILD SUCCESSFUL in 1s\r")
+        assertEquals(TaskState.SUCCESS, result.taskStates[":a:assembleOssRelease"])
         assertEquals(BuildResultKind.SUCCESS, result.result)
     }
 

@@ -8,7 +8,7 @@ import java.io.File
 
 class AndroidTargetDiscoveryTest {
 
-    private fun variant(name: String = "aliAbcpRelease", buildType: String = "release") = RawVariant(
+    private fun variant(name: String = "paidRelease", buildType: String = "release") = RawVariant(
         name = name,
         buildType = buildType,
         productFlavors = emptyList(),
@@ -25,7 +25,7 @@ class AndroidTargetDiscoveryTest {
         kind: RawModuleKind = RawModuleKind.APPLICATION,
         variants: List<RawVariant> = listOf(variant()),
         buildFolder: File? = File("build/$path"),
-        ideModuleName: String = "szpos-android.${path.removePrefix(":")}",
+        ideModuleName: String = "sample-android.${path.removePrefix(":")}",
         moduleName: String = path.removePrefix(":"),
     ) = RawModule(
         modulePath = path,
@@ -61,12 +61,12 @@ class AndroidTargetDiscoveryTest {
     @Test
     fun listsOnlyApplicationModulesSortedByName() {
         val result = discover(
-            module(":appSelf"),
+            module(":appTwo"),
             module(":lib", kind = RawModuleKind.LIBRARY),
-            module(":appPda"),
-            module(":appPos"),
+            module(":appThree"),
+            module(":appOne"),
         )
-        assertEquals(listOf("appPda", "appPos", "appSelf"), result.apps.map { it.moduleName })
+        assertEquals(listOf("appOne", "appThree", "appTwo"), result.apps.map { it.moduleName })
         assertEquals(3, result.variantCount)
         assertFalse(result.hasError)
     }
@@ -74,21 +74,21 @@ class AndroidTargetDiscoveryTest {
     @Test
     fun dedupesSourceSetModulesByGradlePath() {
         val result = discover(
-            module(":appPos", ideModuleName = "szpos-android.appPos"),
-            module(":appPos", ideModuleName = "szpos-android.appPos.main"),
-            module(":appPos", ideModuleName = "szpos-android.appPos.androidTest", variants = emptyList()),
-            module(":appPos", ideModuleName = "szpos-android.appPos.unitTest", variants = emptyList()),
+            module(":appOne", ideModuleName = "sample-android.appOne"),
+            module(":appOne", ideModuleName = "sample-android.appOne.main"),
+            module(":appOne", ideModuleName = "sample-android.appOne.androidTest", variants = emptyList()),
+            module(":appOne", ideModuleName = "sample-android.appOne.unitTest", variants = emptyList()),
         )
         assertEquals(1, result.apps.size)
-        assertEquals("appPos", result.apps.single().moduleName)
+        assertEquals("appOne", result.apps.single().moduleName)
         assertEquals(1, result.variantCount)
     }
 
     @Test
     fun prefersModuleWithVariantsWhenDeduping() {
         val result = discover(
-            module(":appPos", ideModuleName = "szpos-android.appPos", variants = emptyList()),
-            module(":appPos", ideModuleName = "szpos-android.appPos.main"),
+            module(":appOne", ideModuleName = "sample-android.appOne", variants = emptyList()),
+            module(":appOne", ideModuleName = "sample-android.appOne.main"),
         )
         assertEquals(1, result.apps.size)
         assertEquals(1, result.variantCount)
@@ -97,7 +97,7 @@ class AndroidTargetDiscoveryTest {
     @Test
     fun appWithoutReleaseVariantIsExcludedWithWarning() {
         val result = discover(
-            module(":appPos"),
+            module(":appOne"),
             module(":debugOnly", variants = listOf(variant(name = "xDebug", buildType = "debug"))),
         )
         assertEquals(1, result.apps.size)
@@ -108,14 +108,14 @@ class AndroidTargetDiscoveryTest {
 
     @Test
     fun appWithoutBuildFolderIsExcludedWithWarning() {
-        val result = discover(module(":appPos", buildFolder = null))
+        val result = discover(module(":appOne", buildFolder = null))
         assertTrue(result.apps.isEmpty())
         assertTrue(result.issues.any { it.severity == IssueSeverity.WARNING })
     }
 
     @Test
     fun addsSyncHintWhenNothingIsBuildable() {
-        val result = discover(module(":appPos", variants = emptyList()))
+        val result = discover(module(":appOne", variants = emptyList()))
         assertTrue(result.apps.isEmpty())
         assertEquals(2, result.issues.size)
         assertTrue(result.issues.any { it.message.contains("Sync") })
@@ -124,32 +124,32 @@ class AndroidTargetDiscoveryTest {
     @Test
     fun carriesProjectSigningConfigs() {
         val raw = RawModule(
-            modulePath = ":appPda",
-            moduleName = "appPda",
-            ideModuleName = "szpos-android.appPda",
+            modulePath = ":appThree",
+            moduleName = "appThree",
+            ideModuleName = "sample-android.appThree",
             kind = RawModuleKind.APPLICATION,
             signingConfigNames = listOf("release"),
-            buildFolder = File("build/appPda"),
+            buildFolder = File("build/appThree"),
             variants = listOf(variant()),
-            signingConfigs = listOf(RawSigningConfig("release", "D:/keys/pda.jks", "pda")),
+            signingConfigs = listOf(RawSigningConfig("release", "D:/keys/appThree.jks", "appThree")),
         )
         val target = discover(raw).apps.single()
         assertEquals(1, target.projectSigningConfigs.size)
-        assertEquals("D:/keys/pda.jks", target.projectSigningConfigs.single().storeFile)
-        assertEquals("pda", target.projectSigningConfigs.single().keyAlias)
+        assertEquals("D:/keys/appThree.jks", target.projectSigningConfigs.single().storeFile)
+        assertEquals("appThree", target.projectSigningConfigs.single().keyAlias)
     }
 
     @Test
     fun dropsSigningConfigsWithoutStoreFile() {
         val raw = RawModule(
-            modulePath = ":appPos",
-            moduleName = "appPos",
-            ideModuleName = "szpos-android.appPos",
+            modulePath = ":appOne",
+            moduleName = "appOne",
+            ideModuleName = "sample-android.appOne",
             kind = RawModuleKind.APPLICATION,
             signingConfigNames = listOf("release"),
-            buildFolder = File("build/appPos"),
+            buildFolder = File("build/appOne"),
             variants = listOf(variant()),
-            signingConfigs = listOf(RawSigningConfig("release", null, "ali")),
+            signingConfigs = listOf(RawSigningConfig("release", null, "alpha")),
         )
         assertTrue(discover(raw).apps.single().projectSigningConfigs.isEmpty())
     }
@@ -157,12 +157,12 @@ class AndroidTargetDiscoveryTest {
     @Test
     fun carriesExistingSigningNames() {
         val raw = RawModule(
-            modulePath = ":appPda",
-            moduleName = "appPda",
-            ideModuleName = "szpos-android.appPda",
+            modulePath = ":appThree",
+            moduleName = "appThree",
+            ideModuleName = "sample-android.appThree",
             kind = RawModuleKind.APPLICATION,
             signingConfigNames = listOf("release"),
-            buildFolder = File("build/appPda"),
+            buildFolder = File("build/appThree"),
             variants = listOf(variant()),
         )
         assertEquals(listOf("release"), discover(raw).apps.single().existingSigningNames)

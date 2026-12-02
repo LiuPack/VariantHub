@@ -33,12 +33,12 @@ class GradleCommandBuilderTest {
     @Test
     fun buildsFixedArguments() {
         val (dir, builder) = root()
-        val command = ready(builder.build(GradleCommandRequest(dir, listOf(":appPos:assembleAliRelease"))))
+        val command = ready(builder.build(GradleCommandRequest(dir, listOf(":appOne:assembleOssRelease"))))
         assertEquals(dir, command.workingDirectory)
         assertEquals("gradlew.bat", command.executable.fileName.toString())
         assertTrue(command.arguments.contains("--console=plain"))
         assertTrue(command.arguments.contains("--no-configuration-cache"))
-        assertEquals(":appPos:assembleAliRelease", command.arguments.last())
+        assertEquals(":appOne:assembleOssRelease", command.arguments.last())
         assertFalse(command.arguments.contains("--continue"))
     }
 
@@ -49,12 +49,12 @@ class GradleCommandBuilderTest {
             builder.build(
                 GradleCommandRequest(
                     gradleRoot = dir,
-                    tasks = listOf(":appSelf:assembleXRelease", ":appPos:assembleARelease", ":appSelf:assembleXRelease"),
+                    tasks = listOf(":appTwo:assembleXRelease", ":appOne:assembleARelease", ":appTwo:assembleXRelease"),
                 ),
             ),
         )
         val tasks = command.arguments.filter { it.startsWith(":") }
-        assertEquals(listOf(":appPos:assembleARelease", ":appSelf:assembleXRelease"), tasks)
+        assertEquals(listOf(":appOne:assembleARelease", ":appTwo:assembleXRelease"), tasks)
     }
 
     @Test

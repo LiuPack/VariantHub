@@ -22,16 +22,16 @@ class ProjectSigningImporterTest {
         val profiles = ProjectSigningImporter.importFrom(
             listOf(
                 app(
-                    "appPda",
-                    ProjectSigningConfig("release", "D:/keys/pda-release.jks", "pda"),
+                    "appThree",
+                    ProjectSigningConfig("release", "D:/keys/pda-release.jks", "appThree"),
                 ),
             ),
         )
         assertEquals(1, profiles.size)
         val profile = profiles.single()
-        assertEquals("appPda-release", profile.name)
+        assertEquals("appThree-release", profile.name)
         assertEquals("D:/keys/pda-release.jks", profile.storeFile)
-        assertEquals("pda", profile.keyAlias)
+        assertEquals("appThree", profile.keyAlias)
         assertEquals("AUTO", profile.storeType)
         assertFalse("导入不应记住口令", profile.rememberPassword)
     }
@@ -40,12 +40,12 @@ class ProjectSigningImporterTest {
     fun deduplicatesSameFileAndAliasAcrossModules() {
         val profiles = ProjectSigningImporter.importFrom(
             listOf(
-                app("appPos", ProjectSigningConfig("release", "D:/keys/shared.jks", "shared")),
-                app("appSelf", ProjectSigningConfig("release", "d:/keys/SHARED.jks", "SHARED")),
+                app("appOne", ProjectSigningConfig("release", "D:/keys/shared.jks", "shared")),
+                app("appTwo", ProjectSigningConfig("release", "d:/keys/SHARED.jks", "SHARED")),
             ),
         )
         assertEquals(1, profiles.size)
-        assertEquals("appPos-release", profiles.single().name)
+        assertEquals("appOne-release", profiles.single().name)
     }
 
     @Test
@@ -53,14 +53,14 @@ class ProjectSigningImporterTest {
         val profiles = ProjectSigningImporter.importFrom(
             listOf(
                 app(
-                    "appPos",
-                    ProjectSigningConfig("release", "D:/keys/shared.jks", "ali"),
-                    ProjectSigningConfig("wx", "D:/keys/shared.jks", "wx"),
+                    "appOne",
+                    ProjectSigningConfig("release", "D:/keys/shared.jks", "alpha"),
+                    ProjectSigningConfig("beta", "D:/keys/shared.jks", "beta"),
                 ),
             ),
         )
         assertEquals(2, profiles.size)
-        assertEquals(setOf("ali", "wx"), profiles.map { it.keyAlias }.toSet())
+        assertEquals(setOf("alpha", "beta"), profiles.map { it.keyAlias }.toSet())
     }
 
     @Test
@@ -68,9 +68,9 @@ class ProjectSigningImporterTest {
         val profiles = ProjectSigningImporter.importFrom(
             listOf(
                 app(
-                    "appPos",
-                    ProjectSigningConfig("release", "", "ali"),
-                    ProjectSigningConfig("wx", "   ", "wx"),
+                    "appOne",
+                    ProjectSigningConfig("release", "", "alpha"),
+                    ProjectSigningConfig("beta", "   ", "beta"),
                 ),
             ),
         )
@@ -79,6 +79,6 @@ class ProjectSigningImporterTest {
 
     @Test
     fun returnsEmptyForAppsWithoutConfigs() {
-        assertTrue(ProjectSigningImporter.importFrom(listOf(app("appPos"))).isEmpty())
+        assertTrue(ProjectSigningImporter.importFrom(listOf(app("appOne"))).isEmpty())
     }
 }

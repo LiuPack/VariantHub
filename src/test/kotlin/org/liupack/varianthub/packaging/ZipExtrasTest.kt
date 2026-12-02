@@ -37,28 +37,28 @@ class ZipExtrasTest {
     @Test
     fun sha256SumsIsSortedAndFormatted() {
         val text = ZipExtras.sha256Sums(
-            listOf(artifact("appSelf", "TongYongRelease", "b".repeat(64)), artifact("appPos", "aliRelease", "a".repeat(64))),
+            listOf(artifact("appTwo", "freeRelease", "b".repeat(64)), artifact("appOne", "ossRelease", "a".repeat(64))),
             nameOf,
         )
         val lines = text.trim().split("\n")
         assertEquals(2, lines.size)
         assertTrue(lines[0].startsWith("a".repeat(64)))
-        assertTrue(lines[0].endsWith("appPos-aliRelease.apk"))
+        assertTrue(lines[0].endsWith("appOne-ossRelease.apk"))
         assertTrue(lines[1].startsWith("b".repeat(64)))
     }
 
     @Test
     fun buildInfoContainsArtifactsAndNoSecrets() {
         val json = ZipExtras.buildInfo(
-            artifacts = listOf(artifact("appPos", "aliRelease")),
+            artifacts = listOf(artifact("appOne", "ossRelease")),
             entryNameOf = nameOf,
             zipName = "bundle.zip",
             pluginVersion = "1.0.0",
             generatedAt = Instant.parse("2026-11-30T12:00:00Z"),
-            projectName = "szpos-android",
+            projectName = "sample-android",
         )
         assertTrue(json.contains("\"apkCount\": 1"))
-        assertTrue(json.contains("\"app\": \"appPos\""))
+        assertTrue(json.contains("\"app\": \"appOne\""))
         assertTrue(json.contains("\"pluginVersion\": \"1.0.0\""))
         assertTrue(json.contains("2026-11-30T12:00:00Z"))
         assertFalse(json.lowercase().contains("password"))
@@ -81,35 +81,35 @@ class ZipExtrasTest {
     @Test
     fun mappingEntryNameUsesAppAndVariant() {
         assertEquals(
-            "mappings/appPos-aliRelease-mapping.txt",
-            ZipExtras.mappingEntryName(artifact("appPos", "aliRelease")),
+            "mappings/appOne-ossRelease-mapping.txt",
+            ZipExtras.mappingEntryName(artifact("appOne", "ossRelease")),
         )
     }
 
     @Test
     fun findsMappingFileForFlavor() {
-        val build = tmp.newFolder("appPos")
-        val mappingDir = File(build, "outputs/mapping/ali/release").apply { mkdirs() }
+        val build = tmp.newFolder("appOne")
+        val mappingDir = File(build, "outputs/mapping/oss/release").apply { mkdirs() }
         val mapping = File(mappingDir, "mapping.txt").apply { writeText("com.example -> a:") }
-        val variant = variant("aliRelease", listOf("ali"), build)
+        val variant = variant("ossRelease", listOf("oss"), build)
         assertEquals(mapping.toPath(), ZipExtras.findMappingFile(variant))
     }
 
     @Test
     fun returnsNullWhenMappingMissing() {
-        val build = tmp.newFolder("appSelf")
-        Files.createDirectories(File(build, "outputs/apk/TongYong/release").toPath())
-        assertNull(ZipExtras.findMappingFile(variant("TongYongRelease", listOf("TongYong"), build)))
+        val build = tmp.newFolder("appTwo")
+        Files.createDirectories(File(build, "outputs/apk/free/release").toPath())
+        assertNull(ZipExtras.findMappingFile(variant("freeRelease", listOf("free"), build)))
     }
 
     @Test
     fun findsMappingFileWhenOtherFlavorsPresent() {
-        val build = tmp.newFolder("appPos")
-        File(build, "outputs/mapping/aliAbcp/release").mkdirs()
-        File(build, "outputs/mapping/aliAbcp/release/mapping.txt").writeText("wrong")
-        File(build, "outputs/mapping/ali/release").mkdirs()
-        val right = File(build, "outputs/mapping/ali/release/mapping.txt").apply { writeText("right") }
-        val found = ZipExtras.findMappingFile(variant("aliRelease", listOf("ali"), build))
+        val build = tmp.newFolder("appOne")
+        File(build, "outputs/mapping/paid/release").mkdirs()
+        File(build, "outputs/mapping/paid/release/mapping.txt").writeText("wrong")
+        File(build, "outputs/mapping/oss/release").mkdirs()
+        val right = File(build, "outputs/mapping/oss/release/mapping.txt").apply { writeText("right") }
+        val found = ZipExtras.findMappingFile(variant("ossRelease", listOf("oss"), build))
         assertNotNull(found)
         assertEquals("right", Files.readString(found!!))
     }

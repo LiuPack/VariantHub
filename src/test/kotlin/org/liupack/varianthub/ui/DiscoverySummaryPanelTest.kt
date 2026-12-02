@@ -17,11 +17,11 @@ class DiscoverySummaryPanelTest {
         variants = listOf(
             ReleaseVariant(
                 app = name,
-                name = "aliAbcpRelease",
+                name = "paidRelease",
                 buildType = "release",
-                flavors = listOf("aliAbcp"),
-                displayName = "aliAbcpRelease",
-                assembleTask = ":$name:assembleAliAbcpRelease",
+                flavors = listOf("paid"),
+                displayName = "paidRelease",
+                assembleTask = ":$name:assemblePaidRelease",
                 applicationId = "com.example",
                 versionName = "1.0",
                 versionCode = 1,
@@ -34,10 +34,10 @@ class DiscoverySummaryPanelTest {
 
     @Test
     fun rendersAppsVariantsAndTasks() {
-        val text = DiscoverySummaryPanel.buildText(DiscoveryResult(listOf(target("appPos"), target("appPda")), emptyList()))
-        assertTrue(text.contains("appPos"))
-        assertTrue(text.contains("appPda"))
-        assertTrue(text.contains(":appPos:assembleAliAbcpRelease"))
+        val text = DiscoverySummaryPanel.buildText(DiscoveryResult(listOf(target("appOne"), target("appThree")), emptyList()))
+        assertTrue(text.contains("appOne"))
+        assertTrue(text.contains("appThree"))
+        assertTrue(text.contains(":appOne:assemblePaidRelease"))
     }
 
     @Test

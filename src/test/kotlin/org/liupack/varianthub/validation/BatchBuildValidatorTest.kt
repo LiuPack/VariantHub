@@ -21,9 +21,9 @@ class BatchBuildValidatorTest {
     private val now = ZonedDateTime.parse("2026-11-30T11:30:00+08:00")
 
     private fun variant(
-        app: String = "appPos",
-        name: String = "aliRelease",
-        versionName: String = "3.4.36",
+        app: String = "appOne",
+        name: String = "ossRelease",
+        versionName: String = "1.2.3",
     ) = ReleaseVariant(
         app = app,
         name = name,
@@ -31,7 +31,7 @@ class BatchBuildValidatorTest {
         flavors = listOf(name.removeSuffix("Release")),
         displayName = name,
         assembleTask = ":$app:assemble$name",
-        applicationId = "com.ystpay.$app",
+        applicationId = "com.example.$app",
         versionName = versionName,
         versionCode = 1,
         signedByProject = false,
@@ -45,7 +45,7 @@ class BatchBuildValidatorTest {
         entryTemplate: String = "{app}-{variant}-{versionName}.apk",
         continueOnFailure: Boolean = true,
     ) = ValidationRequest(
-        projectName = "szpos-android",
+        projectName = "sample-android",
         selected = selected,
         outputDir = outputDir,
         zipTemplate = zipTemplate,
@@ -69,8 +69,8 @@ class BatchBuildValidatorTest {
     fun rendersNamesForValidRequest() {
         val result = BatchBuildValidator.validate(request())
         assertFalse("不应有错误: " + result.issues, result.hasError)
-        assertEquals("szpos-android-3.4.36-20261130-1130.zip", result.zipName)
-        assertEquals(listOf("appPos-aliRelease-3.4.36.apk"), result.entryNames)
+        assertEquals("sample-android-1.2.3-20261130-1130.zip", result.zipName)
+        assertEquals(listOf("appOne-ossRelease-1.2.3.apk"), result.entryNames)
     }
 
     @Test
@@ -111,7 +111,7 @@ class BatchBuildValidatorTest {
     fun reportsDuplicateEntryNames() {
         val result = BatchBuildValidator.validate(
             request(
-                selected = listOf(variant(name = "aliRelease"), variant(name = "wxRelease")),
+                selected = listOf(variant(name = "ossRelease"), variant(name = "proRelease")),
                 entryTemplate = "{app}.apk",
             ),
         )
@@ -139,7 +139,7 @@ class BatchBuildValidatorTest {
     fun warnsWhenMultipleVariantsWithoutContinue() {
         val result = BatchBuildValidator.validate(
             request(
-                selected = listOf(variant(name = "aliRelease"), variant(name = "wxRelease")),
+                selected = listOf(variant(name = "ossRelease"), variant(name = "proRelease")),
                 continueOnFailure = false,
             ),
         )
@@ -160,9 +160,9 @@ class BatchBuildValidatorTest {
         val result = BatchBuildValidator.validate(
             request(
                 selected = listOf(
-                    variant(app = "appPos", name = "aliRelease"),
-                    variant(app = "appSelf", name = "TongYongRelease"),
-                    variant(app = "appPda", name = "BankSdkRelease"),
+                    variant(app = "appOne", name = "ossRelease"),
+                    variant(app = "appTwo", name = "freeRelease"),
+                    variant(app = "appThree", name = "payRelease"),
                 ),
             ),
         )

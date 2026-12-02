@@ -53,7 +53,7 @@ class PackingPlannerTest {
 
     @Test
     fun partialSuffixKeepsExtension() {
-        val decision = decide(result = BuildResultKind.UNKNOWN, zipName = "szpos-1.0.zip")
-        assertEquals("szpos-1.0-partial.zip", decision.zipName)
+        val decision = decide(result = BuildResultKind.UNKNOWN, zipName = "sample-1.0.zip")
+        assertEquals("sample-1.0-partial.zip", decision.zipName)
     }
 }

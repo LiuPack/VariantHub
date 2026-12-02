@@ -16,13 +16,13 @@ import java.time.ZonedDateTime
 class BuildPlanFactoryTest {
 
     private val now = ZonedDateTime.parse("2026-11-30T11:30:00+08:00")
-    private val baseDir = File("D:/WorkFace/szpos-android")
+    private val baseDir = File("D:/samples/sample-android")
 
     private fun variant(
-        app: String = "appPos",
-        modulePath: String = ":appPos",
-        name: String = "aliRelease",
-        versionName: String = "3.4.36",
+        app: String = "appOne",
+        modulePath: String = ":appOne",
+        name: String = "ossRelease",
+        versionName: String = "1.2.3",
     ) = ReleaseVariant(
         app = app,
         name = name,
@@ -30,7 +30,7 @@ class BuildPlanFactoryTest {
         flavors = listOf(name.removeSuffix("Release")),
         displayName = name,
         assembleTask = "$modulePath:assemble" + name.replaceFirstChar { it.uppercaseChar() },
-        applicationId = "com.ystpay.$app",
+        applicationId = "com.example.$app",
         versionName = versionName,
         versionCode = 1,
         signedByProject = false,
@@ -40,21 +40,21 @@ class BuildPlanFactoryTest {
 
     private val profile = SigningProfile(
         id = "p1",
-        name = "szpos-release",
-        storeFile = "keys/szpos_release.jks",
-        keyAlias = "SZPOS",
+        name = "sample-release",
+        storeFile = "keys/sample_release.jks",
+        keyAlias = "SAMPLE",
         storeType = "JKS",
     )
 
     private fun plan(
         selected: List<ReleaseVariant> = listOf(variant()),
-        choices: Map<String, SigningChoice> = mapOf(":appPos" to SigningChoice.Plugin("p1")),
+        choices: Map<String, SigningChoice> = mapOf(":appOne" to SigningChoice.Plugin("p1")),
         profiles: List<SigningProfile> = listOf(profile),
         passwords: Map<String, StoredSecret> = mapOf("p1" to StoredSecret("store-pass", "key-pass")),
         entryTemplate: String = "{app}-{variant}-{versionName}.apk",
         groupByApp: Boolean = false,
     ) = BuildPlanFactory.create(
-        projectName = "szpos-android",
+        projectName = "sample-android",
         selected = selected,
         choices = choices,
         profiles = profiles,
@@ -71,21 +71,21 @@ class BuildPlanFactoryTest {
         val outcome = plan()
         assertTrue("期望 Ready，实际: " + outcome, outcome is BuildPlanOutcome.Ready)
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(listOf(":appPos:assembleAliRelease"), built.tasks)
+        assertEquals(listOf(":appOne:assembleOssRelease"), built.tasks)
         assertEquals(1, built.injections.size)
         val injection = built.injections.single()
-        assertEquals(":appPos", injection.modulePath)
-        assertEquals("appPos", injection.secretKey)
-        assertEquals("SZPOS", injection.keyAlias)
+        assertEquals(":appOne", injection.modulePath)
+        assertEquals("appOne", injection.secretKey)
+        assertEquals("SAMPLE", injection.keyAlias)
         assertEquals("JKS", injection.storeType)
-        assertTrue("keystore 路径应解析为绝对且用正斜杠", injection.storeFile.contains("keys/szpos_release.jks"))
-        assertEquals("store-pass", built.secrets[SecretKeys.storePasswordKey(":appPos")])
-        assertEquals("key-pass", built.secrets[SecretKeys.keyPasswordKey(":appPos")])
+        assertTrue("keystore 路径应解析为绝对且用正斜杠", injection.storeFile.contains("keys/sample_release.jks"))
+        assertEquals("store-pass", built.secrets[SecretKeys.storePasswordKey(":appOne")])
+        assertEquals("key-pass", built.secrets[SecretKeys.keyPasswordKey(":appOne")])
     }
 
     @Test
     fun projectChoiceProducesNoInjection() {
-        val outcome = plan(choices = mapOf(":appPos" to SigningChoice.Project))
+        val outcome = plan(choices = mapOf(":appOne" to SigningChoice.Project))
         val built = (outcome as BuildPlanOutcome.Ready).plan
         assertTrue(built.injections.isEmpty())
         assertTrue(built.secrets.isEmpty())
@@ -93,22 +93,22 @@ class BuildPlanFactoryTest {
 
     @Test
     fun unsignedChoiceProducesNoInjection() {
-        val outcome = plan(choices = mapOf(":appPos" to SigningChoice.Unsigned))
+        val outcome = plan(choices = mapOf(":appOne" to SigningChoice.Unsigned))
         val built = (outcome as BuildPlanOutcome.Ready).plan
         assertTrue(built.injections.isEmpty())
     }
 
     @Test
     fun marksUnsignedModulesInPlan() {
-        val outcome = plan(choices = mapOf(":appPos" to SigningChoice.Unsigned))
+        val outcome = plan(choices = mapOf(":appOne" to SigningChoice.Unsigned))
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(setOf(":appPos"), built.allowUnsignedModulePaths)
+        assertEquals(setOf(":appOne"), built.allowUnsignedModulePaths)
         assertTrue("未签名模式不应注入签名", built.injections.isEmpty())
     }
 
     @Test
     fun projectChoiceLeavesUnsignedModulesEmpty() {
-        val built = (plan(choices = mapOf(":appPos" to SigningChoice.Project)) as BuildPlanOutcome.Ready).plan
+        val built = (plan(choices = mapOf(":appOne" to SigningChoice.Project)) as BuildPlanOutcome.Ready).plan
         assertTrue(built.allowUnsignedModulePaths.isEmpty())
     }
 
@@ -142,43 +142,43 @@ class BuildPlanFactoryTest {
     fun sortsAndDeduplicatesTasks() {
         val outcome = plan(
             selected = listOf(
-                variant(app = "appSelf", modulePath = ":appSelf", name = "TongYongRelease"),
-                variant(app = "appPos", modulePath = ":appPos", name = "wxRelease"),
+                variant(app = "appTwo", modulePath = ":appTwo", name = "freeRelease"),
+                variant(app = "appOne", modulePath = ":appOne", name = "proRelease"),
             ),
-            choices = mapOf(":appPos" to SigningChoice.Project, ":appSelf" to SigningChoice.Project),
+            choices = mapOf(":appOne" to SigningChoice.Project, ":appTwo" to SigningChoice.Project),
         )
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(listOf(":appPos:assembleWxRelease", ":appSelf:assembleTongYongRelease"), built.tasks)
+        assertEquals(listOf(":appOne:assembleProRelease", ":appTwo:assembleFreeRelease"), built.tasks)
     }
 
     @Test
     fun makesEntryNamesUnique() {
         val outcome = plan(
-            selected = listOf(variant(name = "aliRelease"), variant(name = "wxRelease")),
+            selected = listOf(variant(name = "ossRelease"), variant(name = "proRelease")),
             entryTemplate = "{app}.apk",
         )
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(listOf("appPos.apk", "appPos-2.apk"), built.entryNames)
+        assertEquals(listOf("appOne.apk", "appOne-2.apk"), built.entryNames)
     }
 
     @Test
     fun rendersZipNameFromTemplate() {
         val built = (plan() as BuildPlanOutcome.Ready).plan
-        assertEquals("szpos-android-3.4.36-20261130.zip", built.zipName)
+        assertEquals("sample-android-1.2.3-20261130.zip", built.zipName)
     }
 
     @Test
     fun groupsEntriesByAppWhenRequested() {
         val outcome = plan(groupByApp = true)
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(listOf("appPos/appPos-aliRelease-3.4.36.apk"), built.entryNames)
+        assertEquals(listOf("appOne/appOne-ossRelease-1.2.3.apk"), built.entryNames)
     }
 
     @Test
     fun leavesTemplateWithSlashUntouched() {
         val outcome = plan(entryTemplate = "{app}/{variant}.apk", groupByApp = true)
         val built = (outcome as BuildPlanOutcome.Ready).plan
-        assertEquals(listOf("appPos/aliRelease.apk"), built.entryNames)
+        assertEquals(listOf("appOne/ossRelease.apk"), built.entryNames)
     }
 
     @Test

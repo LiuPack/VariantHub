@@ -2,7 +2,7 @@
 
 > 依据：`VariantHub-开发方案.md`（2026-11-30）
 > 开发工程：`D:\DemoSpace\VariantHub`（Android Studio 2026.2.2 / AI-262.10968.63.2622.17032966）
-> E2E 工程：`D:\WorkFace\szpos-android`（AGP 8.1.4 / Gradle 8.2，appPos / appSelf / appPda）
+> E2E 工程：`D:\samples\sample-android`（AGP 8.1.4 / Gradle 8.2，appOne / appTwo / appThree）
 > 状态：**已确认** —— 按 T0 → T6 顺序逐条开发；T0 已完成（见下方勾选），每个任务单独汇报后再进入下一条。
 
 ---
@@ -42,7 +42,7 @@
 | `build.gradle.kts` 原为 21 行模板，缺 toolchain 与 `intellijPlatform {}` 配置                                                                                                                                                                   | T0.2 已补 `jvmToolchain(25)`、ideaVersion 262/262.*、`buildSearchableOptions=false`，并移除未用的 json/yaml bundledPlugin |
 | `plugin.xml` 原用非法元素 `<dependencies>`，缺 `<idea-version>`、无 action 与 notificationGroup                                                                                                                                                 | T0.3 已补 idea-version、resource-bundle、action、notificationGroup；依赖收敛为 androidstudio + kotlin                     |
 | 原无 `src/test`、无 `.git`                                                                                                                                                                                                                      | T0.6 已建测试骨架（1 个冒烟用例通过）；T0.7 待初始化 git                                                                  |
-| 环境可用：JBR **25.0.4.1**（`D:/soft/JetbrainsTools/Android Studio/jbr`）、Corretto 17（`D:/Android/Jdk`）、wrapper Gradle 9.9.2、Kotlin 2.4.0、intellij-platform-gradle-plugin 2.20.1、AI-262 平台产物已缓存、`D:/WorkFace/szpos-android` 存在 | T0.1 直接用 JBR 25 作为 Gradle JDK 验证                                                                                   |
+| 环境可用：JBR **25.0.4.1**（`D:/soft/JetbrainsTools/Android Studio/jbr`）、Corretto 17（`D:/Android/Jdk`）、wrapper Gradle 9.9.2、Kotlin 2.4.0、intellij-platform-gradle-plugin 2.20.1、AI-262 平台产物已缓存、`D:/samples/sample-android` 存在 | T0.1 直接用 JBR 25 作为 Gradle JDK 验证                                                                                   |
 | `gradle.properties` 启用了 configuration-cache 与 build-cache（指插件自身构建）                                                                                                                                                                 | 保留；与业务构建固定 `--no-configuration-cache` 不冲突                                                                    |
 
 ---
@@ -66,10 +66,10 @@
 | 任务     | 内容                                                                                                                                                                                                                                                                                                         | 交付 / DoD                                                               | 依赖      |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|-----------|
 | [x] T1.1 | 定义发现契约：`DiscoveryResult`（apps / noModel / issues）、`Issue` 分级                                                                                                                                                                                                                                     | 类型可用，供 T1.3 与 UI 使用                                             | T0.4      |
-| [x] T1.2 | `SyncedModelDiscovery`：遍历模块 → `GradleAndroidModel.get` → 过滤 `PROJECT_TYPE_APP` → 取 release variant → assemble 任务名（优先 `buildInformation.assembleTaskName`，回退 `assemble + capitalize`）→ applicationId / versionName / isSigned / buildFolder；全部 `com.android.tools.idea.*` 引用收敛到此类 | 在 szpos-android 中列出 appPos / appSelf / appPda 及全部 release variant | T1.1      |
+| [x] T1.2 | `SyncedModelDiscovery`：遍历模块 → `GradleAndroidModel.get` → 过滤 `PROJECT_TYPE_APP` → 取 release variant → assemble 任务名（优先 `buildInformation.assembleTaskName`，回退 `assemble + capitalize`）→ applicationId / versionName / isSigned / buildFolder；全部 `com.android.tools.idea.*` 引用收敛到此类 | 在 sample-android 中列出 appOne / appTwo / appThree 及全部 release variant | T1.1      |
 | [x] T1.3 | 降级与提示：未 Sync / 模型空 → `NO_MODEL` + “请先 Sync Project”；app 无 release variant → 禁用并说明原因                                                                                                                                                                                                     | 空状态与提示可见，不静默降级                                             | T1.1      |
 | [x] T1.4 | 单测：用假适配器覆盖 task 名规则（单维度 / 多维度 / 大小写 / 空名回退）与模块过滤                                                                                                                                                                                                                            | 单测绿                                                                   | T1.2      |
-| [x] T1.5 | 手工核验 **AC1**：runIde 打开 szpos-android，列表与 Build Variants 面板一致                                                                                                                                                                                                                                  | AC1 通过（截图/记录）                                                    | T1.2 T0.5 |
+| [x] T1.5 | 手工核验 **AC1**：runIde 打开 sample-android，列表与 Build Variants 面板一致                                                                                                                                                                                                                                  | AC1 通过（截图/记录）                                                    | T1.2 T0.5 |
 
 ### T2 签名链路（≈2 人天）
 
@@ -81,7 +81,7 @@
 | [x] T2.4 | 测试用 keystore fixture（`src/test/resources/keystore/test-release.jks`，非生产口令）                                                                                                         | fixture 可用，T2.3 用例全绿                                      | T2.3           |
 | [x] T2.5 | `InitScriptGenerator`：脚本**不含任何口令**、按 modulePath 白名单注入、路径与特殊字符转义、v1/v2 `hasProperty` 兼容分支（AGP 9）、覆盖 flavor 选项、try/catch 明确报错                        | 单测：脚本不含口令（AC5 片段）；含空格 / 中文 / 引号路径转义正确 | T2.1           |
 | [x] T2.6 | secrets 文件生命周期：独立临时目录、`secrets.properties`、权限尽量 600、finally + shutdown hook 删除、口令登记到 `Redactor`                                                                   | 单测：正常 / 异常路径都删除；脱敏生效                            | T2.2 T2.5      |
-| [x] T2.7 | 手工验证 **AC3（appPos 部分）**：注入签名构建出 APK，`apksigner verify --print-certs` 证书与 keystore 一致                                                                                    | AC3 前半通过                                                     | T2.5 T2.6 T3.2 |
+| [x] T2.7 | 手工验证 **AC3（appOne 部分）**：注入签名构建出 APK，`apksigner verify --print-certs` 证书与 keystore 一致                                                                                    | AC3 前半通过                                                     | T2.5 T2.6 T3.2 |
 
 ### T3 构建执行（≈2 人天）
 
@@ -92,7 +92,7 @@
 | [x] T3.3 | Console 接入：Run 工具窗 “VariantHub” Tab + 日志文件 `build/varianthub/logs/build-<timestamp>.log`                                                                                                                                                                         | 输出实时可见，日志文件生成                            | T3.2           |
 | [x] T3.4 | `GradleOutputParser`：`> Task :x:assembleY` 状态（SUCCESS / FAILED / UP-TO-DATE / SKIPPED / FROM-CACHE）、BUILD SUCCESSFUL / FAILED、`--continue` 多失败、Windows 换行、空输出                                                                                             | 单测覆盖多种日志样本                                  | T0.4           |
 | [x] T3.5 | 项目级单实例锁 + 并发启动拒绝提示（禁用“开始构建”）                                                                                                                                                                                                                        | 第二次启动被拒并给出提示                              | T3.2           |
-| [ ] T3.6 | 手工验证 **AC2** 与 **AC9（前半）**：appPos:aliAbcp + appPda:TongYong + appSelf:ali 一条命令成功；故意制造一个失败确认其余继续且被准确标记                                                                                                                                 | 日志中任务路径与数量同 UI 预览一致                    | T3.1 T3.2 T2.7 |
+| [ ] T3.6 | 手工验证 **AC2** 与 **AC9（前半）**：appOne:paid + appThree:free + appTwo:oss 一条命令成功；故意制造一个失败确认其余继续且被准确标记                                                                                                                                 | 日志中任务路径与数量同 UI 预览一致                    | T3.1 T3.2 T2.7 |
 
 ### T4 产物定位与打包（≈1.5 人天）
 
@@ -122,7 +122,7 @@
 
 | 任务     | 内容                                                                                                                                     | 交付 / DoD                                          | 依赖 |
 |----------|------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|------|
-| [ ] T6.1 | E2E 矩阵：appPos / appSelf / appPda × (PROJECT / 注入) + partial + 中文项目名 + `--offline` + 错误口令 + 取消 + 旧产物残留               | 每项记录结果                                        | T5.6 |
+| [ ] T6.1 | E2E 矩阵：appOne / appTwo / appThree × (PROJECT / 注入) + partial + 中文项目名 + `--offline` + 错误口令 + 取消 + 旧产物残留               | 每项记录结果                                        | T5.6 |
 | [ ] T6.2 | 泄漏检查（**AC5** / **AC6**）：在构建日志、命令行、`.idea/variantHub.xml`、zip、临时目录中 grep 真实口令；确认 zip.tmp 与 secrets 无残留 | 检查脚本或手测记录，全部为 0 命中                   | T6.1 |
 | [ ] T6.3 | `verifyPlugin` 全绿（含内部 API 告警的处置结论）+ `buildPlugin` 产物在干净 Studio 安装验证                                               | **AC8**                                             | T6.1 |
 | [ ] T6.4 | README（使用 / 限制 / 权限）、CHANGELOG 的 Unreleased、版本升 1.0.0、插件描述与图标                                                      | 文档齐全可交付                                      | T6.3 |
@@ -214,20 +214,20 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 2. 菜单项显示 `action.batchBuildRelease.text` 原文 —— 平台未按 `<resource-bundle>` 解析 action 的 `text` 属性。已改为在
    `AnAction` 构造参数里传入 bundle 文案，并移除 plugin.xml 上的 text/description。
 3. 顺带改进：模型读取异常现在 `log.error` 记录完整堆栈（此前只显示 message）。
-4. `GradleAndroidModel.getVariants()` 实测**只返回 1 个变体**（当前选中项且为 debug），完整列表在 `IdeAndroidProject.coreVariants`（appPos=12 / appPda=6 / appSelf=12 / library=2）。已改为 coreVariants 优先（`VariantSourceSelector` + 单测）。
-5. IDE 模块名带工程前缀（`szpos-android.appPda`）并拆出 `.main` / `.unitTest` / `.androidTest` 源集模块，共享同一 Gradle 路径 —— 已按路径去重，展示名取路径末段。
+4. `GradleAndroidModel.getVariants()` 实测**只返回 1 个变体**（当前选中项且为 debug），完整列表在 `IdeAndroidProject.coreVariants`（appOne=12 / appThree=6 / appTwo=12 / library=2）。已改为 coreVariants 优先（`VariantSourceSelector` + 单测）。
+5. IDE 模块名带工程前缀（`sample-android.appThree`）并拆出 `.main` / `.unitTest` / `.androidTest` 源集模块，共享同一 Gradle 路径 —— 已按路径去重，展示名取路径末段。
 
-**T1.5 通过（2026-11-30 11:20）**：szpos-android 中列出 **3 个 app / 15 个 release 变体**：
+**T1.5 通过（2026-11-30 11:20）**：sample-android 中列出 **3 个 app / 15 个 release 变体**：
 
 | app | release 变体 | versionName |
 |---|---|---|
-| `:appPda` | 3（BankSdk / BocZj / TongYong） | 2.2.6 |
-| `:appPos` | 6（AIshiBie / aliAbcp / aliAbcpShudao / ali / TongYong / wx） | 3.4.36 |
-| `:appSelf` | 6（aliAbcp / ali / aliShudao / aliWx / TongYong / wx） | 3.5.10 |
+| `:appThree` | 3（pay / ch / free） | 1.2.3 |
+| `:appOne` | 6（ocr / paid / paidBeta / oss / free / pro） | 1.2.3 |
+| `:appTwo` | 6（paid / oss / beta / lite / free / pro） | 1.2.3 |
 
-任务名形如 `:appPos:assembleAliAbcpRelease`，与 Build Variants 面板一致。
+任务名形如 `:appOne:assemblePaidRelease`，与 Build Variants 面板一致。
 
-**待核实（T2.7）**：三个 app 的变体全部显示"项目已签名"（`isSigned()=true`），而方案 3.2 节称 appPos / appSelf 无 signingConfig —— 需 `apksigner verify` 实测后再定"未签名 / 需注入"的默认提示逻辑。
+**待核实（T2.7）**：三个 app 的变体全部显示"项目已签名"（`isSigned()=true`），而方案 3.2 节称 appOne / appTwo 无 signingConfig —— 需 `apksigner verify` 实测后再定"未签名 / 需注入"的默认提示逻辑。
 
 ### T2 签名链路（2026-11-30；T2.7 待 T3.2 后合验）
 
@@ -247,10 +247,10 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 检查项 | 结果 |
 |---|---|
 | `compileKotlin` + `test` | 通过；**91 个用例**（1 个 E2E 默认按需跳过），全绿 |
-| 真实工程 E2E | `:appSelf:assembleTongYongRelease` 走插件链路构建成功（4m57s），日志存于 `build/e2e/` |
-| 签名注入证据 | 日志含 `VariantHub: 已为 :appSelf 注入 release 签名配置 vhRelease`；`apksigner verify --print-certs` 输出 `CN=VariantHub Test, OU=QA, O=VariantHub`，与测试 keystore 一致 → **覆盖了项目原有签名** |
+| 真实工程 E2E | `:appTwo:assemblefreeRelease` 走插件链路构建成功（4m57s），日志存于 `build/e2e/` |
+| 签名注入证据 | 日志含 `VariantHub: 已为 :appTwo 注入 release 签名配置 vhRelease`；`apksigner verify --print-certs` 输出 `CN=VariantHub Test, OU=QA, O=VariantHub`，与测试 keystore 一致 → **覆盖了项目原有签名** |
 | 口令泄漏 | `build/e2e/*.log` 中测试口令命中 **0**；命令行参数由单测断言不含口令 |
-| 业务工程阻塞 | `appPos` 的 ali 系列 flavor 自身依赖重复（`SmileApi` 与 `abcp-api` 同含 alipay 类与 `.so`），`checkAliAbcpReleaseDuplicateClasses` / `mergeAliReleaseNativeLibs` 失败——工程侧问题，插件的原则是不改业务工程 |
+| 业务工程阻塞 | `appOne` 的部分 flavor 自身存在依赖重复（两个依赖包含同名类与同路径 `.so`），对应 `check*DuplicateClasses` / `merge*NativeLibs` 任务失败——属于工程侧问题，插件不改业务工程 |
 | 环境坑 | 业务工程构建必须 `JAVA_HOME=JDK 17`（AGP 8.1.4 / Gradle 8.2 不支持 JBR 25）；Gradle daemon 会固化启动时的环境变量，E2E 参数改用 `-PvhE2e*` 转发到测试 JVM |
 | 调整 | **T3.3**（Run 工具窗 console）并入 T5.6：当前没有 UI 触发点，先写会是死代码 |
 
@@ -259,7 +259,7 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 检查项 | 结果 |
 |---|---|
 | `compileKotlin` + `test` | 通过；打包层新增用例全部通过（定位 10 / 模板 7 / 清洗 6 / 唯一名 5 / zip 8 / SHA 3） |
-| 真实 APK 链路 | 对 `appSelf` 已构建产物：`ApkLocator` 经 `output-metadata.json` 命中自定义文件名 → `Sha256` → 条目名 `appSelf-TongYongRelease-3.5.10.apk` → `ZipPackager` 生成 `build/e2e/e2e-bundle.zip`，zip 内条目名与模板一致 |
+| 真实 APK 链路 | 对 `appTwo` 已构建产物：`ApkLocator` 经 `output-metadata.json` 命中自定义文件名 → `Sha256` → 条目名 `appTwo-freeRelease-1.2.3.apk` → `ZipPackager` 生成 `build/e2e/e2e-bundle.zip`，zip 内条目名与模板一致 |
 | 定位策略 | metadata 优先（忽略大小写匹配 variantName、支持 splits 多 element、跳过不存在的 outputFile），失败回退扫描（按相对路径目录段匹配 flavor/variant），`*-unsigned.apk` 默认排除，mtime 早于构建开始 2 分钟标记 stale |
 | 打包策略 | 默认 STORED（预计算 size/CRC），可选 DEFLATED；`.<name>.zip.tmp` + ATOMIC_MOVE（失败降级 REPLACE_EXISTING）；同名未授权时拒绝覆盖；取消即删 tmp |
 | 未完成 | **T4.5** 可选附加项（mappings / SHA256SUMS.txt / build-info.json）按 D7 延后到 T6，UI 开关随 T5.4 |
@@ -382,8 +382,7 @@ Issue、IssueSeverity、DiscoveryResult、RawModuleKind、RawVariant、RawModule
 | 并发保护 | `BuildLockRegistry` 项目级锁，重复启动提示"已有构建在运行" |
 | 结果反馈 | `BuildResultDialog`（APK 表：应用/变体/文件名/大小/SHA-256/签名 + 打开目录、复制路径、查看日志）+ Notification（成功 / 部分成功 / 失败 / 取消） |
 | 单测 | `BuildPlanFactoryTest` 10 个；全套 **170 个用例**（2 个 E2E 按需跳过） |
-| 待验证 | 需在 IDE 里真的跑一次：勾选 appSelf:TongYong + 签名页配好测试 keystore → 开始构建，观察 Run 窗输出、进度、结果弹窗与 zip |
-
+| 待验证 | 需在 IDE 里真的跑一次：勾选 appTwo:free + 签名页配好测试 keystore → 开始构建，观察 Run 窗输出、进度、结果弹窗与 zip |
 
 
 

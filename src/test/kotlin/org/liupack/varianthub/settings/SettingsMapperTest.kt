@@ -36,7 +36,7 @@ class SettingsMapperTest {
             AppTarget(
                 modulePath = ":$app",
                 moduleName = app,
-                variants = listOf(variant(app, "aliRelease")),
+                variants = listOf(variant(app, "ossRelease")),
                 existingSigningNames = emptyList(),
             )
         },
@@ -45,10 +45,10 @@ class SettingsMapperTest {
 
     private val profile = SigningProfile(
         id = "p1",
-        name = "szpos-release",
+        name = "sample-release",
         storeFile = "keys/release.jks",
         storeType = "JKS",
-        keyAlias = "SZPOS",
+        keyAlias = "SAMPLE",
         v1 = true,
         v2 = false,
         rememberPassword = true,
@@ -71,15 +71,15 @@ class SettingsMapperTest {
         )
         val signing = SigningSettings().apply {
             profiles += profile
-            choiceByModule[":appPos"] = SigningChoice.Plugin("p1")
-            choiceByModule[":appSelf"] = SigningChoice.Project
-            choiceByModule[":appPda"] = SigningChoice.Unsigned
+            choiceByModule[":appOne"] = SigningChoice.Plugin("p1")
+            choiceByModule[":appTwo"] = SigningChoice.Project
+            choiceByModule[":appThree"] = SigningChoice.Unsigned
         }
-        SettingsMapper.write(state, output, signing, setOf(":appPos:assembleAliRelease"), discovery("appPos", "appSelf", "appPda"))
+        SettingsMapper.write(state, output, signing, setOf(":appOne:assembleOssRelease"), discovery("appOne", "appTwo", "appThree"))
 
         val restoredOutput = BuildOutputSettings()
         val restoredSigning = SigningSettings()
-        SettingsMapper.read(state, discovery("appPos", "appSelf", "appPda"), restoredOutput, restoredSigning)
+        SettingsMapper.read(state, discovery("appOne", "appTwo", "appThree"), restoredOutput, restoredSigning)
 
         assertEquals(output.zipNameTemplate, restoredOutput.zipNameTemplate)
         assertEquals(output.entryNameTemplate, restoredOutput.entryNameTemplate)
@@ -96,12 +96,12 @@ class SettingsMapperTest {
         val restoredProfile = restoredSigning.profiles.single()
         assertEquals("p1", restoredProfile.id)
         assertEquals("keys/release.jks", restoredProfile.storeFile)
-        assertEquals("SZPOS", restoredProfile.keyAlias)
+        assertEquals("SAMPLE", restoredProfile.keyAlias)
         assertEquals(false, restoredProfile.v2)
 
-        assertEquals(SigningChoice.Plugin("p1"), restoredSigning.choiceByModule[":appPos"])
-        assertEquals(SigningChoice.Project, restoredSigning.choiceByModule[":appSelf"])
-        assertEquals(SigningChoice.Unsigned, restoredSigning.choiceByModule[":appPda"])
+        assertEquals(SigningChoice.Plugin("p1"), restoredSigning.choiceByModule[":appOne"])
+        assertEquals(SigningChoice.Project, restoredSigning.choiceByModule[":appTwo"])
+        assertEquals(SigningChoice.Unsigned, restoredSigning.choiceByModule[":appThree"])
     }
 
     @Test
@@ -112,7 +112,7 @@ class SettingsMapperTest {
             compression = "NOT-A-TYPE"
         }
         val output = BuildOutputSettings()
-        SettingsMapper.read(state, discovery("appPos"), output, SigningSettings())
+        SettingsMapper.read(state, discovery("appOne"), output, SigningSettings())
         assertEquals(VariantHubSettings.DEFAULT_ZIP_TEMPLATE, output.zipNameTemplate)
         assertEquals(VariantHubSettings.DEFAULT_ENTRY_TEMPLATE, output.entryNameTemplate)
         assertEquals(ZipCompression.STORED, output.compression)
@@ -126,12 +126,12 @@ class SettingsMapperTest {
             state,
             BuildOutputSettings(),
             signing,
-            setOf(":appPos:assembleAliRelease", ":ghost:assembleXRelease"),
-            discovery("appPos"),
+            setOf(":appOne:assembleOssRelease", ":ghost:assembleXRelease"),
+            discovery("appOne"),
         )
         assertEquals(1, state.selections.size)
-        assertEquals(":appPos", state.selections.single().modulePath)
-        assertEquals(listOf("aliRelease"), state.selections.single().variants)
+        assertEquals(":appOne", state.selections.single().modulePath)
+        assertEquals(listOf("ossRelease"), state.selections.single().variants)
     }
 
     @Test
@@ -139,17 +139,17 @@ class SettingsMapperTest {
         val state = VariantHubSettings.Snapshot().apply {
             selections = mutableListOf(
                 VariantHubSettings.SelectionState().apply {
-                    modulePath = ":appPos"
-                    variants = mutableListOf("aliRelease", "goneRelease")
+                    modulePath = ":appOne"
+                    variants = mutableListOf("ossRelease", "goneRelease")
                 },
                 VariantHubSettings.SelectionState().apply {
                     modulePath = ":removedModule"
-                    variants = mutableListOf("aliRelease")
+                    variants = mutableListOf("ossRelease")
                 },
             )
         }
-        val restored = SettingsMapper.selectedTasksFrom(state, discovery("appPos"))
-        assertEquals(setOf(":appPos:assembleAliRelease"), restored)
+        val restored = SettingsMapper.selectedTasksFrom(state, discovery("appOne"))
+        assertEquals(setOf(":appOne:assembleOssRelease"), restored)
     }
 
     @Test
@@ -157,15 +157,15 @@ class SettingsMapperTest {
         val state = VariantHubSettings.Snapshot().apply {
             appSigning = mutableListOf(
                 VariantHubSettings.AppSigningState().apply {
-                    modulePath = ":appPos"
+                    modulePath = ":appOne"
                     mode = "PLUGIN"
                     profileId = ""
                 },
             )
         }
         val signing = SigningSettings()
-        SettingsMapper.read(state, discovery("appPos"), BuildOutputSettings(), signing)
-        assertEquals(SigningChoice.Project, signing.choiceByModule[":appPos"])
+        SettingsMapper.read(state, discovery("appOne"), BuildOutputSettings(), signing)
+        assertEquals(SigningChoice.Project, signing.choiceByModule[":appOne"])
     }
 
     @Test
@@ -176,7 +176,7 @@ class SettingsMapperTest {
             )
         }
         val signing = SigningSettings()
-        SettingsMapper.read(state, discovery("appPos"), BuildOutputSettings(), signing)
+        SettingsMapper.read(state, discovery("appOne"), BuildOutputSettings(), signing)
         assertTrue(signing.choiceByModule.isEmpty())
         assertNull(signing.choiceByModule[":gone"])
     }

@@ -109,8 +109,8 @@ export JAVA_HOME="D:/soft/JetbrainsTools/Android Studio/jbr"   # JDK 25
 
 ```bash
 ./gradlew.bat test --tests "*GradleE2ESmokeTest*" \
-  -PvhE2eProject=D:/WorkFace/szpos-android \
-  -PvhE2eTask=:appSelf:assembleTongYongRelease \
+  -PvhE2eProject=D:/samples/sample-android \
+  -PvhE2eTask=:appTwo:assemblefreeRelease \
   -PvhE2eJavaHome=D:/Android/Jdk
 ```
 

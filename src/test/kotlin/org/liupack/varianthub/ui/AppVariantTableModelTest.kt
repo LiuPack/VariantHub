@@ -26,18 +26,18 @@ class AppVariantTableModelTest {
 
     private val apps = listOf(
         AppTarget(
-            modulePath = ":appPos",
-            moduleName = "appPos",
+            modulePath = ":appOne",
+            moduleName = "appOne",
             variants = listOf(
-                variant("appPos", "aliRelease", "ali"),
-                variant("appPos", "aliAbcpRelease", "aliAbcp"),
+                variant("appOne", "ossRelease", "oss"),
+                variant("appOne", "paidRelease", "paid"),
             ),
             existingSigningNames = emptyList(),
         ),
         AppTarget(
-            modulePath = ":appSelf",
-            moduleName = "appSelf",
-            variants = listOf(variant("appSelf", "TongYongRelease", "TongYong", signed = true)),
+            modulePath = ":appTwo",
+            moduleName = "appTwo",
+            variants = listOf(variant("appTwo", "freeRelease", "free", signed = true)),
             existingSigningNames = emptyList(),
         ),
     )
@@ -64,7 +64,7 @@ class AppVariantTableModelTest {
     @Test
     fun filterNarrowsVisibleRowsAndSelectAllRespectsFilter() {
         val model = AppVariantTableModel(apps)
-        model.filter("appSelf")
+        model.filter("appTwo")
         assertEquals(1, model.rowCount)
         model.selectAllVisible(true)
         assertEquals(1, model.selectedCount())
@@ -75,16 +75,16 @@ class AppVariantTableModelTest {
     @Test
     fun filterMatchesFlavor() {
         val model = AppVariantTableModel(apps)
-        model.filter("aliAbcp")
+        model.filter("paid")
         assertEquals(1, model.rowCount)
-        assertEquals("aliAbcpRelease", model.getValueAt(0, 2))
+        assertEquals("paidRelease", model.getValueAt(0, 2))
     }
 
     @Test
     fun reportsSignedColumn() {
         val model = AppVariantTableModel(apps)
         assertEquals(org.liupack.varianthub.VariantHubBundle.message("table.variant.no"), model.getValueAt(0, 4))
-        val selfRow = (0 until model.rowCount).first { model.getValueAt(it, 1) == "appSelf" }
+        val selfRow = (0 until model.rowCount).first { model.getValueAt(it, 1) == "appTwo" }
         assertEquals(org.liupack.varianthub.VariantHubBundle.message("table.variant.yes"), model.getValueAt(selfRow, 4))
     }
 
@@ -92,9 +92,9 @@ class AppVariantTableModelTest {
     fun selectionSurvivesFilterChange() {
         val model = AppVariantTableModel(apps)
         model.selectAllVisible(true)
-        model.filter("appSelf")
+        model.filter("appTwo")
         assertEquals(3, model.selectedCount())
-        model.filter("appPos")
+        model.filter("appOne")
         assertEquals(3, model.selectedCount())
     }
 

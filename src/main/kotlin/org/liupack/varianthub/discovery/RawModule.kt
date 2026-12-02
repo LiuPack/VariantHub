@@ -6,7 +6,7 @@ import java.io.File
  * 从 IDE 模型读出的模块快照，不含任何平台类型，便于单测。
  *
  * [ideModuleName] 是 IntelliJ 模块名（可能带 `.main` / `.unitTest` 源集后缀），
- * [moduleName] 是从 Gradle 路径推导的短名（`appPda`），用于展示。
+ * [moduleName] 是从 Gradle 路径推导的短名（`appThree`），用于展示。
  */
 data class RawModule(
     val modulePath: String,

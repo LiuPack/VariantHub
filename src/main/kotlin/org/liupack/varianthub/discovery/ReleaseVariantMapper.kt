@@ -43,7 +43,7 @@ object ReleaseVariantMapper {
 
     /**
      * 任务路径：优先模型给出的 assembleTaskName，为空时回退 assemble + 首字母大写。
-     * 结果形如 ":appPos:assembleAliAbcpRelease"（根工程模块则为 "assembleXxx"）。
+     * 结果形如 ":appOne:assemblePaidRelease"（根工程模块则为 "assembleXxx"）。
      */
     fun assembleTaskPath(modulePath: String, variant: RawVariant): String {
         val task = variant.assembleTaskName?.takeIf { it.isNotBlank() } ?: fallbackTaskName(variant.name)
@@ -54,7 +54,7 @@ object ReleaseVariantMapper {
     fun fallbackTaskName(variantName: String): String =
         "assemble" + variantName.replaceFirstChar { it.uppercaseChar() }
 
-    /** 统一成 ":appPos" / ":feature:app" 形式。 */
+    /** 统一成 ":appOne" / ":feature:app" 形式。 */
     fun normalizeModulePath(modulePath: String): String {
         val trimmed = modulePath.trim().trimEnd(':')
         return when {

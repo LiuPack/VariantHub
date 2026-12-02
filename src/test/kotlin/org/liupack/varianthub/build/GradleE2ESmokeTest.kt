@@ -23,8 +23,8 @@ import java.time.Instant
  *
  * 默认跳过；设置环境变量后运行：
  * ```
- * VARIANTHUB_E2E_PROJECT=D:/WorkFace/szpos-android
- * VARIANTHUB_E2E_TASK=:appPos:assembleAliRelease
+ * VARIANTHUB_E2E_PROJECT=D:/samples/sample-android
+ * VARIANTHUB_E2E_TASK=:appOne:assembleOssRelease
  * VARIANTHUB_E2E_KEYSTORE=<绝对路径>.jks
  * VARIANTHUB_E2E_STORE_PASS=...  VARIANTHUB_E2E_KEY_PASS=...  VARIANTHUB_E2E_ALIAS=...
  * VARIANTHUB_E2E_JAVA_HOME=D:/Android/Jdk      # 业务工程用的 Gradle JDK（AGP 8.1 需 JDK 17）
@@ -46,10 +46,10 @@ class GradleE2ESmokeTest {
         val projectRoot = param("vhE2eProject", "VARIANTHUB_E2E_PROJECT")
         assumeTrue("未设置 VARIANTHUB_E2E_PROJECT，跳过 E2E", projectRoot != null)
         val root = Path.of(projectRoot!!)
-        val module = param("vhE2eModule", "VARIANTHUB_E2E_MODULE") ?: "appSelf"
-        val flavor = param("vhE2eFlavor", "VARIANTHUB_E2E_FLAVOR") ?: "TongYong"
-        val variantName = param("vhE2eVariantName", "VARIANTHUB_E2E_VARIANT") ?: "TongYongRelease"
-        val versionName = param("vhE2eVersionName", "VARIANTHUB_E2E_VERSION") ?: "3.5.10"
+        val module = param("vhE2eModule", "VARIANTHUB_E2E_MODULE") ?: "appTwo"
+        val flavor = param("vhE2eFlavor", "VARIANTHUB_E2E_FLAVOR") ?: "free"
+        val variantName = param("vhE2eVariantName", "VARIANTHUB_E2E_VARIANT") ?: "freeRelease"
+        val versionName = param("vhE2eVersionName", "VARIANTHUB_E2E_VERSION") ?: "1.2.3"
 
         val variant = org.liupack.varianthub.model.ReleaseVariant(
             app = module,
@@ -58,7 +58,7 @@ class GradleE2ESmokeTest {
             flavors = listOf(flavor),
             displayName = variantName,
             assembleTask = ":$module:assemble$variantName",
-            applicationId = "com.ystpay.self",
+            applicationId = "com.example.app",
             versionName = versionName,
             versionCode = null,
             signedByProject = true,
@@ -79,7 +79,7 @@ class GradleE2ESmokeTest {
             "{app}-{variant}-{versionName}.apk",
             mapOf("app" to module, "variant" to variantName, "versionName" to versionName),
         ) as org.liupack.varianthub.packaging.TemplateResult.Rendered).text
-        assertEquals("appSelf-TongYongRelease-3.5.10.apk", entryName)
+        assertEquals("appTwo-freeRelease-1.2.3.apk", entryName)
 
         val zip = Path.of("build", "e2e", "e2e-bundle.zip")
         Files.createDirectories(zip.parent)
@@ -103,7 +103,7 @@ class GradleE2ESmokeTest {
         val root = Path.of(projectRoot!!)
         assumeTrue("业务工程不存在: " + root, Files.isDirectory(root))
 
-        val task = param("vhE2eTask", "VARIANTHUB_E2E_TASK") ?: ":appPos:assembleAliRelease"
+        val task = param("vhE2eTask", "VARIANTHUB_E2E_TASK") ?: ":appOne:assembleOssRelease"
         val keystore = param("vhE2eKeystore", "VARIANTHUB_E2E_KEYSTORE") ?: File("src/test/resources/keystore/vh-test.jks").absolutePath
         val storePass = param("vhE2eStorePass", "VARIANTHUB_E2E_STORE_PASS") ?: "vh-test-pass"
         val keyPass = param("vhE2eKeyPass", "VARIANTHUB_E2E_KEY_PASS") ?: storePass

@@ -8,9 +8,9 @@ import org.junit.Test
 class InitScriptGeneratorTest {
 
     private fun injection(
-        modulePath: String = ":appPos",
-        storeFile: String = "D:/keys/szpos_release.jks",
-        keyAlias: String = "SZPOS",
+        modulePath: String = ":appOne",
+        storeFile: String = "D:/keys/sample_release.jks",
+        keyAlias: String = "SAMPLE",
         storeType: String? = "JKS",
         overrideFlavors: Boolean = false,
     ) = SigningInjection(
@@ -36,12 +36,12 @@ class InitScriptGeneratorTest {
     @Test
     fun writesOneEntryPerModule() {
         val script = InitScriptGenerator.generate(
-            listOf(injection(":appPos"), injection(":appPda", storeFile = "D:/keys/pda.jks")),
+            listOf(injection(":appOne"), injection(":appThree", storeFile = "D:/keys/pda.jks")),
         )
-        assertTrue(script.contains("':appPos': ["))
-        assertTrue(script.contains("':appPda': ["))
-        assertTrue(script.contains("secretKey: 'appPos'"))
-        assertTrue(script.contains("secretKey: 'appPda'"))
+        assertTrue(script.contains("':appOne': ["))
+        assertTrue(script.contains("':appThree': ["))
+        assertTrue(script.contains("secretKey: 'appOne'"))
+        assertTrue(script.contains("secretKey: 'appThree'"))
     }
 
     @Test
@@ -77,10 +77,10 @@ class InitScriptGeneratorTest {
 
     @Test
     fun secretKeyIsDerivedFromModulePath() {
-        assertEquals("appPos", SecretKeys.secretKey(":appPos"))
+        assertEquals("appOne", SecretKeys.secretKey(":appOne"))
         assertEquals("feature_app", SecretKeys.secretKey(":feature:app"))
         assertEquals("root", SecretKeys.secretKey(":"))
-        assertEquals("appPos.storePassword", SecretKeys.storePasswordKey(":appPos"))
-        assertEquals("appPos.keyPassword", SecretKeys.keyPasswordKey(":appPos"))
+        assertEquals("appOne.storePassword", SecretKeys.storePasswordKey(":appOne"))
+        assertEquals("appOne.keyPassword", SecretKeys.keyPasswordKey(":appOne"))
     }
 }

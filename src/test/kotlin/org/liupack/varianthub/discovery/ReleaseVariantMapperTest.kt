@@ -8,12 +8,12 @@ import java.io.File
 
 class ReleaseVariantMapperTest {
 
-    private val buildFolder = File("build/appPos")
+    private val buildFolder = File("build/appOne")
 
     private fun rawModule(
-        modulePath: String = ":appPos",
-        moduleName: String = "appPos",
-        ideModuleName: String = "szpos-android.appPos",
+        modulePath: String = ":appOne",
+        moduleName: String = "appOne",
+        ideModuleName: String = "sample-android.appOne",
         variants: List<RawVariant> = listOf(variant()),
         buildFolder: File? = this.buildFolder,
     ) = RawModule(
@@ -27,12 +27,12 @@ class ReleaseVariantMapperTest {
     )
 
     private fun variant(
-        name: String = "aliAbcpRelease",
+        name: String = "paidRelease",
         buildType: String = "release",
-        assembleTaskName: String? = "assembleAliAbcpRelease",
-        flavors: List<String> = listOf("aliAbcp"),
-        versionName: String = "2.2.5",
-        versionCode: Int? = 11120932,
+        assembleTaskName: String? = "assemblePaidRelease",
+        flavors: List<String> = listOf("paid"),
+        versionName: String = "1.2.2",
+        versionCode: Int? = 10203,
         signed: Boolean = false,
     ) = RawVariant(
         name = name,
@@ -40,7 +40,7 @@ class ReleaseVariantMapperTest {
         productFlavors = flavors,
         displayName = name,
         assembleTaskName = assembleTaskName,
-        applicationId = "com.ystpay.pos",
+        applicationId = "com.example.app",
         versionName = versionName,
         versionCode = versionCode,
         signedByProject = signed,
@@ -49,28 +49,28 @@ class ReleaseVariantMapperTest {
     @Test
     fun usesModelAssembleTaskNameWhenPresent() {
         val variant = ReleaseVariantMapper.releaseVariants(rawModule()).single()
-        assertEquals(":appPos:assembleAliAbcpRelease", variant.assembleTask)
+        assertEquals(":appOne:assemblePaidRelease", variant.assembleTask)
     }
 
     @Test
     fun fallsBackToAssemblePlusCapitalizedVariantName() {
         val result = ReleaseVariantMapper.releaseVariants(rawModule(variants = listOf(variant(assembleTaskName = null))))
-        assertEquals(":appPos:assembleAliAbcpRelease", result.single().assembleTask)
+        assertEquals(":appOne:assemblePaidRelease", result.single().assembleTask)
     }
 
     @Test
     fun filtersOutNonReleaseBuildTypes() {
         val result = ReleaseVariantMapper.releaseVariants(
-            rawModule(variants = listOf(variant(), variant(name = "aliDebug", buildType = "debug"))),
+            rawModule(variants = listOf(variant(), variant(name = "ossDebug", buildType = "debug"))),
         )
         assertEquals(1, result.size)
-        assertEquals("aliAbcpRelease", result.single().name)
+        assertEquals("paidRelease", result.single().name)
     }
 
     @Test
     fun treatsBlankBuildTypeWithReleaseSuffixAsRelease() {
         val result = ReleaseVariantMapper.releaseVariants(
-            rawModule(variants = listOf(variant(buildType = ""), variant(name = "aliDebug", buildType = ""))),
+            rawModule(variants = listOf(variant(buildType = ""), variant(name = "ossDebug", buildType = ""))),
         )
         assertEquals(1, result.size)
         assertEquals("release", result.single().buildType)
@@ -81,32 +81,32 @@ class ReleaseVariantMapperTest {
         val result = ReleaseVariantMapper.releaseVariants(
             rawModule(
                 variants = listOf(
-                    variant(name = "wxRelease", assembleTaskName = "assembleWxRelease"),
-                    variant(name = "TongYongRelease", assembleTaskName = "assembleTongYongRelease"),
-                    variant(name = "aliRelease", assembleTaskName = "assembleAliRelease"),
+                    variant(name = "proRelease", assembleTaskName = "assembleProRelease"),
+                    variant(name = "freeRelease", assembleTaskName = "assembleFreeRelease"),
+                    variant(name = "ossRelease", assembleTaskName = "assembleOssRelease"),
                 ),
             ),
         )
-        assertEquals(listOf("aliRelease", "TongYongRelease", "wxRelease"), result.map { it.name })
+        assertEquals(listOf("freeRelease", "ossRelease", "proRelease"), result.map { it.name })
     }
 
     @Test
     fun keepsNestedModulePath() {
         val result = ReleaseVariantMapper.releaseVariants(rawModule(modulePath = ":feature:app"))
-        assertEquals(":feature:app:assembleAliAbcpRelease", result.single().assembleTask)
+        assertEquals(":feature:app:assemblePaidRelease", result.single().assembleTask)
     }
 
     @Test
     fun normalizesModulePaths() {
-        assertEquals(":appPos", ReleaseVariantMapper.normalizeModulePath("appPos"))
-        assertEquals(":appPos", ReleaseVariantMapper.normalizeModulePath(":appPos:"))
+        assertEquals(":appOne", ReleaseVariantMapper.normalizeModulePath("appOne"))
+        assertEquals(":appOne", ReleaseVariantMapper.normalizeModulePath(":appOne:"))
         assertEquals(":", ReleaseVariantMapper.normalizeModulePath(":"))
     }
 
     @Test
     fun rootModuleTaskHasNoPathPrefix() {
         val task = ReleaseVariantMapper.assembleTaskPath(":", variant())
-        assertEquals("assembleAliAbcpRelease", task)
+        assertEquals("assemblePaidRelease", task)
     }
 
     @Test
@@ -117,11 +117,11 @@ class ReleaseVariantMapperTest {
     @Test
     fun copiesVariantMetadata() {
         val variant = ReleaseVariantMapper.releaseVariants(rawModule(variants = listOf(variant(signed = true)))).single()
-        assertEquals("appPos", variant.app)
-        assertEquals("2.2.5", variant.versionName)
-        assertEquals(11120932, variant.versionCode)
+        assertEquals("appOne", variant.app)
+        assertEquals("1.2.2", variant.versionName)
+        assertEquals(10203, variant.versionCode)
         assertTrue(variant.signedByProject)
-        assertEquals(listOf("aliAbcp"), variant.flavors)
+        assertEquals(listOf("paid"), variant.flavors)
     }
 
     @Test

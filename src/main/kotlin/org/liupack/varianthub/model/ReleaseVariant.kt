@@ -5,7 +5,7 @@ import java.io.File
 /**
  * 一个 release 变体。
  *
- * @author liuxin5690@ystpay.cn
+ * @author liuxin5690
  * @since 2026/11/30
  */
 data class ReleaseVariant(
@@ -20,6 +20,6 @@ data class ReleaseVariant(
     val versionCode: Int?,
     val signedByProject: Boolean,
     val buildFolder: File,
-    /** Gradle 模块路径，如 ":appPos"；用于签名注入与条目命名。 */
+    /** Gradle 模块路径，如 ":appOne"；用于签名注入与条目命名。 */
     val modulePath: String = "",
 )

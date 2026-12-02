@@ -27,7 +27,7 @@ class JavaCompatibilityHintTest {
 
     @Test
     fun ignoresUnrelatedErrors() {
-        assertFalse(JavaCompatibilityHint.isJdkMismatch("> Task :appPos:assembleAliRelease FAILED"))
-        assertFalse(JavaCompatibilityHint.isJdkMismatch("Duplicate class com.alipay.Foo"))
+        assertFalse(JavaCompatibilityHint.isJdkMismatch("> Task :appOne:assembleOssRelease FAILED"))
+        assertFalse(JavaCompatibilityHint.isJdkMismatch("Duplicate class com.example.Foo"))
     }
 }

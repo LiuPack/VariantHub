@@ -20,30 +20,30 @@ class ApkLocatorTest {
     private val locator = ApkLocator()
 
     private fun variant(
-        name: String = "TongYongRelease",
-        flavors: List<String> = listOf("TongYong"),
+        name: String = "freeRelease",
+        flavors: List<String> = listOf("free"),
         buildFolder: File,
     ) = ReleaseVariant(
-        app = "appPda",
+        app = "appThree",
         name = name,
         buildType = "release",
         flavors = flavors,
         displayName = name,
-        assembleTask = ":appPda:assemble$name",
+        assembleTask = ":appThree:assemble$name",
         applicationId = "com.example",
-        versionName = "2.2.5",
+        versionName = "1.2.2",
         versionCode = 1,
         signedByProject = false,
         buildFolder = buildFolder,
     )
 
-    private fun releaseDir(buildFolder: File, flavor: String = "TongYong"): File =
+    private fun releaseDir(buildFolder: File, flavor: String = "free"): File =
         File(buildFolder, "outputs/apk/$flavor/release").apply { mkdirs() }
 
     private fun writeMetadata(dir: File, variantName: String, vararg outputFiles: String) {
         dir.mkdirs()
         val elements = outputFiles.joinToString(",") { output ->
-            "{\"type\":\"SINGLE\",\"versionCode\":1,\"versionName\":\"2.2.5\",\"outputFile\":\"$output\"}"
+            "{\"type\":\"SINGLE\",\"versionCode\":1,\"versionName\":\"1.2.2\",\"outputFile\":\"$output\"}"
         }
         File(dir, "output-metadata.json").writeText(
             "{\"version\":3,\"artifactType\":{\"type\":\"APK\",\"kind\":\"Directory\"}," +
@@ -55,93 +55,93 @@ class ApkLocatorTest {
 
     @Test
     fun locatesApkViaMetadataWithCustomFileName() {
-        val build = tmp.newFolder("appPda")
+        val build = tmp.newFolder("appThree")
         val dir = releaseDir(build)
-        apk(dir, "v20-szPda-TongYong-release-2.2.5-11120932.apk")
-        writeMetadata(dir, "TongYongRelease", "v20-szPda-TongYong-release-2.2.5-11120932.apk")
+        apk(dir, "v20-sample-free-release-1.2.2-10203.apk")
+        writeMetadata(dir, "freeRelease", "v20-sample-free-release-1.2.2-10203.apk")
 
         val outcome = locator.locate(variant(buildFolder = build))
         assertTrue("期望找到，实际: " + outcome, outcome is ApkLocateOutcome.Found)
         val found = (outcome as ApkLocateOutcome.Found).apks
         assertEquals(1, found.size)
         assertEquals(ApkSource.METADATA, found.single().source)
-        assertEquals("v20-szPda-TongYong-release-2.2.5-11120932.apk", found.single().file.fileName.toString())
+        assertEquals("v20-sample-free-release-1.2.2-10203.apk", found.single().file.fileName.toString())
     }
 
     @Test
     fun matchesVariantNameIgnoringCase() {
-        val build = tmp.newFolder("appPda")
+        val build = tmp.newFolder("appThree")
         val dir = releaseDir(build)
         apk(dir, "app.apk")
-        writeMetadata(dir, "tongyongrelease", "app.apk")
+        writeMetadata(dir, "freerelease", "app.apk")
         assertTrue(locator.locate(variant(buildFolder = build)) is ApkLocateOutcome.Found)
     }
 
     @Test
     fun collectsSplitApks() {
-        val build = tmp.newFolder("appPos")
-        val dir = releaseDir(build, "aliAbcp")
+        val build = tmp.newFolder("appOne")
+        val dir = releaseDir(build, "paid")
         apk(dir, "base.apk")
         apk(dir, "split-arm64.apk")
-        writeMetadata(dir, "aliAbcpRelease", "base.apk", "split-arm64.apk")
-        val found = (locator.locate(variant("aliAbcpRelease", listOf("aliAbcp"), build)) as ApkLocateOutcome.Found).apks
+        writeMetadata(dir, "paidRelease", "base.apk", "split-arm64.apk")
+        val found = (locator.locate(variant("paidRelease", listOf("paid"), build)) as ApkLocateOutcome.Found).apks
         assertEquals(2, found.size)
     }
 
     @Test
     fun fallsBackToScanWhenMetadataMissing() {
-        val build = tmp.newFolder("appSelf")
-        val dir = releaseDir(build, "TongYong")
-        val file = apk(dir, "v20-szSelf-TongYong-release.apk")
-        val found = (locator.locate(variant("TongYongRelease", listOf("TongYong"), build)) as ApkLocateOutcome.Found).apks
+        val build = tmp.newFolder("appTwo")
+        val dir = releaseDir(build, "free")
+        val file = apk(dir, "v20-sample-free-release.apk")
+        val found = (locator.locate(variant("freeRelease", listOf("free"), build)) as ApkLocateOutcome.Found).apks
         assertEquals(ApkSource.SCAN, found.single().source)
         assertEquals(file.absolutePath, found.single().file.toFile().absolutePath)
     }
 
     @Test
     fun scanDoesNotConfuseFlavorBySubstring() {
-        // aliRelease 不能匹配 aliAbcp 目录（"aliabcp" 以 "ali" 开头，但目录段不相等）
-        val build = tmp.newFolder("appPos")
-        val dir = releaseDir(build, "aliAbcp")
-        apk(dir, "v20-szPos-aliAbcp-release.apk")
-        val outcome = locator.locate(variant("aliRelease", listOf("ali"), build))
-        assertTrue("不应匹配 aliAbcp，实际: " + outcome, outcome is ApkLocateOutcome.Missing)
+        // ossRelease 不能匹配 paid 目录：目录段必须完全相等，不能做子串匹配
+        val build = tmp.newFolder("appOne")
+        val dir = releaseDir(build, "paid")
+        apk(dir, "v20-sample-paid-release.apk")
+        val outcome = locator.locate(variant("ossRelease", listOf("oss"), build))
+        assertTrue("不应匹配 paid，实际: " + outcome, outcome is ApkLocateOutcome.Missing)
         assertEquals(ApkLocateFailure.NO_APK_FOUND, (outcome as ApkLocateOutcome.Missing).failure)
     }
 
     @Test
     fun scanMatchesExactFlavorDirectory() {
-        val build = tmp.newFolder("appPos")
-        val dir = releaseDir(build, "ali")
-        apk(dir, "v20-szPos-ali-release.apk")
-        val outcome = locator.locate(variant("aliRelease", listOf("ali"), build))
+        val build = tmp.newFolder("appOne")
+        val dir = releaseDir(build, "oss")
+        apk(dir, "v20-sample-oss-release.apk")
+        val outcome = locator.locate(variant("ossRelease", listOf("oss"), build))
         assertTrue(outcome is ApkLocateOutcome.Found)
     }
 
     @Test
     fun rejectsUnsignedOnlyOutput() {
-        val build = tmp.newFolder("appPos")
-        val dir = releaseDir(build, "ali")
+        val build = tmp.newFolder("appOne")
+        val dir = releaseDir(build, "oss")
         apk(dir, "app-release-unsigned.apk")
-        val outcome = locator.locate(variant("aliRelease", listOf("ali"), build))
+        val outcome = locator.locate(variant("ossRelease", listOf("oss"), build))
         assertTrue(outcome is ApkLocateOutcome.Missing)
         assertEquals(ApkLocateFailure.ONLY_UNSIGNED, (outcome as ApkLocateOutcome.Missing).failure)
     }
 
     @Test
     fun allowsUnsignedWhenRequested() {
-        val build = tmp.newFolder("appPos")
-        val dir = releaseDir(build, "ali")
+        val build = tmp.newFolder("appOne")
+        val dir = releaseDir(build, "oss")
         apk(dir, "app-release-unsigned.apk")
-        assertTrue(locator.locate(variant("aliRelease", listOf("ali"), build), allowUnsigned = true) is ApkLocateOutcome.Found)
+        assertTrue(locator.locate(variant("ossRelease", listOf("oss"), build), allowUnsigned = true) is ApkLocateOutcome.Found)
     }
 
     @Test
     fun flagsStaleOutput() {
-        val build = tmp.newFolder("appPda")
+        val build = tmp.newFolder("appThree")
         val dir = releaseDir(build)
         val file = apk(dir, "app.apk")
-        writeMetadata(dir, "TongYongRelease", "app.apk")
+        writeMetadata(dir, "freeRelease", "app.apk")
         Files.setLastModifiedTime(file.toPath(), FileTime.from(Instant.now().minusSeconds(3600)))
 
         val found = (locator.locate(variant(buildFolder = build), buildStartedAt = Instant.now()) as ApkLocateOutcome.Found).apks
@@ -150,10 +150,10 @@ class ApkLocatorTest {
 
     @Test
     fun freshOutputIsNotStale() {
-        val build = tmp.newFolder("appPda")
+        val build = tmp.newFolder("appThree")
         val dir = releaseDir(build)
         apk(dir, "app.apk")
-        writeMetadata(dir, "TongYongRelease", "app.apk")
+        writeMetadata(dir, "freeRelease", "app.apk")
         val found = (locator.locate(variant(buildFolder = build), buildStartedAt = Instant.now()) as ApkLocateOutcome.Found).apks
         assertFalse(found.single().stale)
     }
@@ -167,9 +167,9 @@ class ApkLocatorTest {
 
     @Test
     fun reportsNotFoundWhenMetadataPointsToMissingFile() {
-        val build = tmp.newFolder("appPda")
+        val build = tmp.newFolder("appThree")
         val dir = releaseDir(build)
-        writeMetadata(dir, "TongYongRelease", "ghost.apk")
+        writeMetadata(dir, "freeRelease", "ghost.apk")
         val outcome = locator.locate(variant(buildFolder = build))
         assertTrue(outcome is ApkLocateOutcome.Missing)
         assertEquals(ApkLocateFailure.NO_APK_FOUND, (outcome as ApkLocateOutcome.Missing).failure)
