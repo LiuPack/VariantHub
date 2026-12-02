@@ -1,70 +1,119 @@
 # VariantHub
 
-在 Android Studio 内**批量构建 Release APK** 的 IntelliJ 平台插件：一个对话框里多选 app、多选 release flavor，定义并校验签名，
-用**一次 Gradle 调用**完成全部 assemble 任务，最后按模板重命名并打成一个 zip。
+English | [简体中文](README.zh-CN.md)
 
-- 目标 IDE：Android Studio 2026.2.2（AI-262），`since-build=262 until-build=262.*`
-- 验证工程：AGP 8.1.4 / Gradle 8.2（业务工程需 JDK 17 作为 Gradle JDK）
+An Android Studio plugin that builds several release APKs in one Gradle call. You pick apps and release
+variants in one dialog, define signing once, and get a single zip with renamed APKs.
 
-## 功能
+- Target IDE: Android Studio 2026.2.2 (AI-262), `since-build=262`, `until-build=262.*`
+- Verified against: AGP 8.1.4 / Gradle 8.2 project (3 app modules, 15 release variants)
+- The Gradle JDK for that project must match the project (AGP 8.x needs JDK 17); the plugin itself is built with JDK 25
 
-| 能力 | 说明 |
+## Install
+
+1. Download `VariantHub-1.0.0.zip` from `build/distributions`.
+2. Android Studio -> Settings -> Plugins -> gear icon -> Install Plugin from Disk...
+3. Restart the IDE. The action appears in the Build menu and the Tools menu.
+
+## Usage
+
+1. Open the project and wait for Gradle Sync to finish.
+2. Run **VariantHub: Batch Release APK Build...** from the Build menu.
+3. **Apps and Variants**: tick the release variants you want. Rows come from the synced Android model.
+4. **Signing**: create a profile or use Import from Project, run Test Signing, then choose a signing mode per app.
+5. **Output and Packaging**: set the zip and entry name templates, output directory and options.
+6. When the validation bar turns green, click **Start Build**.
+
+Progress goes to the Run tool window (tab `VariantHub`), a log file under `<output>/logs`, and a result
+dialog at the end.
+
+## Signing
+
+Three modes per app:
+
+| Mode | Behaviour |
 |---|---|
-| 多选 app / 变体 | 从已 Sync 的 Android 模型列出所有 application 模块与 release 变体，跨 app 勾选 |
-| 签名 | 多 profile 管理（keystore 路径/类型/alias/口令/v1 v2）、「测试签名」校验口令与证书有效期、从项目导入已有 signingConfig（不含口令）、每 app 三态：插件注入 / 复用项目签名 / 允许未签名 |
-| 一次调用 | 所有选中项合并成一条 `gradlew` 命令，默认 `--continue`，单个变体失败不影响其余 |
-| 产物定位 | 以 AGP 的 `output-metadata.json` 为准（兼容自定义 APK 文件名与 split APK），失败才回退扫描 |
-| 打包 | 按模板重命名条目、大小写不敏感去重、STORED/DEFLATED、`.tmp` + 原子落盘；有失败时只打成功项并加 `-partial` |
-| 结果 | Run 工具窗实时输出、日志文件、结果表（大小/SHA-256/签名）、重跑失败项、通知 |
-| 设置 | `.idea/variantHub.xml`（不含口令）+ IDE PasswordSafe（可选「记住密码」） |
+| Use selected profile | Injects a `vhRelease` signing config through a generated Gradle init script. It overrides the release build type, including projects that already define one. |
+| Reuse project release signing | No injection; the project build config is used as-is. |
+| Allow unsigned | Unsigned APKs are accepted and packed. |
 
-## 使用
+Import from Project reads `signingConfigs` from the Android model (keystore path and alias only). Passwords are
+never imported; fill them in on the Signing tab.
 
-1. `Build` → `VariantHub: 批量构建 Release APK...`（`Tools` 菜单也有入口）
-2. 「应用与变体」勾选要构建的 release 变体
-3. 「签名」新建 profile 或「从项目导入」，填好 alias 与口令，「测试签名」通过后，为每个 app 选签名方式
-4. 「输出与打包」设置 zip 名称模板/条目模板/输出目录与选项（右侧实时预览）
-5. 底部校验通过后点「开始构建」
+Test Signing opens the keystore, checks the store password, the alias, the key password and the certificate
+validity, and shows the certificate subject and days left.
 
-模板变量：
+## Output and packaging
 
-- zip：`{projectName} {version} {buildType} {yyyyMMdd} {HHmm} {yyyyMMdd-HHmmss} {count}`
-- 条目：`{app} {modulePath} {variant} {flavors} {buildType} {versionName} {versionCode} {applicationId} {index}`
+| Option | Default | Notes |
+|---|---|---|
+| Zip name template | `{projectName}-{version}-{yyyyMMdd}-{HHmm}.zip` | Preview updates while typing |
+| Entry name template | `{app}-{variant}-{versionName}.apk` | Duplicate names get `-2`, `-3` |
+| Output directory | `<project>/build/varianthub` | |
+| Continue on failure | on | Passes `--continue`; one failing variant does not stop the rest |
+| Pack partial | on | If some variants fail, only successful APKs are packed and the zip gets a `-partial` suffix |
+| Group by app | off | Prefixes entry names with `app/` |
+| Collect mapping files | off | Adds `mappings/<app>-<variant>-mapping.txt` |
+| Write SHA256SUMS.txt | off | Also writes `build-info.json` |
+| Compression | STORED | APKs are already compressed; DEFLATED is available |
+| Offline | off | Passes `--offline` |
+| Verify signatures | off | Runs `apksigner verify` after the build when an Android SDK is found |
 
-## 本地化（i18n）
+Template variables:
 
-- 基础资源 `src/main/resources/messages/VariantHubBundle.properties` 为**英文**，`VariantHubBundle_zh_CN.properties` 为**中文**。
-- 语言选择跟随 **IDE 的 UI 语言**（`com.intellij.l10n.LocalizationUtil.defaultLocale`），**不是** JVM 默认 locale——所以系统是中文但 IDE 是英文时，插件显示英文。
-- 代码中所有界面文案（含表头、状态、提示）都经 `VariantHubBundle.message("key", args)` 获取，请勿在代码里写死中英文。
-- 新增语言：复制 `_zh_CN` 为 `VariantHubBundle_<locale>.properties` 并翻译。
-- `BundleConsistencyTest` 会校验：基础文件不含中日韩字符、两种语言键集合完全一致、占位符 `{0}` 一致、无空值。
-- 诊断日志（`idea.log`、构建日志、生成的 init 脚本注释）不参与本地化，仍是中文技术输出。
+- Zip: `{projectName}` `{version}` `{buildType}` `{yyyyMMdd}` `{HHmm}` `{yyyyMMdd-HHmmss}` `{count}`
+- Entry: `{app}` `{modulePath}` `{variant}` `{flavors}` `{buildType}` `{versionName}` `{versionCode}` `{applicationId}` `{index}`
 
-## 安全边界
+`{version}` becomes `multi` when the selected APKs report different versions.
 
-- 口令只存在于内存与 IDE PasswordSafe；Gradle 通过 **临时 properties 文件** `-Pvh.secretsFile` 读取，构建结束（含取消、异常、IDE 退出）即删除
-- 命令行、init 脚本、`.idea/variantHub.xml`、日志、zip 中**均不含口令**；日志统一脱敏
-- 不修改业务工程的 `build.gradle` / `settings.gradle`；生成的 init 脚本与临时文件都在系统临时目录
+## Results
 
-## 已知限制
+The result dialog lists each APK with size, SHA-256 and signature state, and offers Open Zip Folder,
+Copy Zip Path, Copy SHA-256 and View Log. Variants that failed are listed separately; **Rerun Failed**
+reopens the dialog with only those variants selected.
 
-- 只处理 `release` build type，不支持 AAB、dynamic feature、KMP、test-only 模块
-- 不自动触发 Gradle Sync，只提示用户 Sync
-- 不做 zip 签名/加密、不做 APK 二次对齐、不做版本号自增
-- 业务工程若自身依赖冲突（重复类/重复 .so），插件只如实报告失败，不替用户改工程
+APKs are located through AGP `output-metadata.json`, so custom `outputFileName` values and split APKs work.
+If a variant task failed, its old APK on disk is not used. APKs older than the build start are also skipped
+unless the task was up to date.
 
-## 开发
+## Security
+
+- Passwords live in memory and, if "remember password" is checked, in the IDE PasswordSafe.
+- Gradle receives them through a temporary properties file passed as `-Pvh.secretsFile`; the file and its
+  directory are deleted after the build, on cancel, on exception, and through a JVM shutdown hook.
+- Passwords never appear in the command line, the generated init script, `.idea/variantHub.xml`, the build log
+  or the zip. Log lines are redacted against the passwords in use.
+- The project `build.gradle` and `settings.gradle` are not modified.
+
+## Settings and language
+
+Settings are stored in `.idea/variantHub.xml` (templates, output options, profiles without passwords, signing
+mode per app, last selection). Passwords are not part of that file.
+
+The UI follows the IDE language setting. The base bundle is English; `VariantHubBundle_zh_CN.properties`
+provides Chinese. A Chinese IDE shows Chinese strings, an English IDE shows English strings, regardless of the
+operating system locale.
+
+## Known limitations
+
+- Release build type only; no AAB, dynamic feature, Kotlin Multiplatform or test-only modules.
+- Does not trigger Gradle Sync; the plugin reports the missing model and asks you to sync.
+- No zip signing or encryption, no APK alignment, no version bumping.
+- Dependency conflicts inside the target project are reported as build failures; the plugin does not edit the project.
+- One Gradle root per IDE project; composite builds are not handled.
+
+## Build from source
 
 ```bash
-# 本机 Windows + MSYS bash 下：
+# Windows (MSYS bash). Use gradlew.bat there; the sh wrapper mangles paths.
 export JAVA_HOME="D:/soft/JetbrainsTools/Android Studio/jbr"   # JDK 25
-./gradlew.bat test            # 单元测试
-./gradlew.bat runIde          # 启动沙箱 Android Studio
-./gradlew.bat buildPlugin     # 产物：build/distributions/VariantHub-<version>.zip
-./gradlew.bat verifyPlugin    # 兼容性验证（首次会下载目标 IDE）
+./gradlew.bat test
+./gradlew.bat buildPlugin      # build/distributions/VariantHub-<version>.zip
+./gradlew.bat verifyPlugin     # downloads the target IDE on first run
+./gradlew.bat runIde           # sandbox Android Studio
 ```
 
-可选 E2E（对真实工程注入签名并构建）：
+Optional end-to-end check against a real project (injects a test keystore, builds one variant):
 
 ```bash
 ./gradlew.bat test --tests "*GradleE2ESmokeTest*" \
@@ -73,18 +122,23 @@ export JAVA_HOME="D:/soft/JetbrainsTools/Android Studio/jbr"   # JDK 25
   -PvhE2eJavaHome=D:/Android/Jdk
 ```
 
-## 目录结构
+The last `verifyPlugin` run reported the plugin as Compatible with AI-262, with two scheduled-for-removal API
+usages and one deprecated API usage (reported as warnings; the target IDE is pinned to 262).
+
+## Layout
 
 ```
 src/main/kotlin/org/liupack/varianthub/
-├── action/       菜单入口
-├── build/        命令拼装、进程执行、输出解析、APK 定位、构建计划
-├── discovery/    唯一接触 com.android.tools.idea.* 的发现层
-├── model/        领域模型（一文件一类型）
-├── packaging/    名称模板、清洗、zip 打包、附加项
-├── settings/     .idea/variantHub.xml 持久化与映射
-├── signing/      签名 profile、keystore 校验、init 脚本、secrets 文件
-├── ui/           对话框、三个页签、后台任务、结果窗、console
-├── util/         脱敏、路径、SHA-256
-└── VariantHubBundle.kt
+  action/      menu action
+  build/       command line, process runner, output parser, APK locator, build plan
+  discovery/   the only package that touches com.android.tools.idea.*
+  model/       domain types, one per file
+  packaging/   name templates, sanitizing, zip writer, extras
+  settings/    .idea/variantHub.xml persistence
+  signing/     profiles, keystore validation, init script, secrets file
+  ui/          dialog, three tabs, background task, result dialog, console
+  util/        redaction, paths, SHA-256
+  VariantHubBundle.kt
 ```
+
+Implementation notes and the phase log are in `docs/TASKS.md` (Chinese).
