@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="9" fill="#4C6EF5"/>
-  <rect x="9" y="10" width="22" height="5" rx="2.2" fill="#FFFFFF"/>
-  <rect x="9" y="17.5" width="22" height="5" rx="2.2" fill="#FFFFFF" fill-opacity="0.85"/>
-  <rect x="9" y="25" width="22" height="5" rx="2.2" fill="#FFFFFF" fill-opacity="0.6"/>
+  <rect width="40" height="40" rx="9" fill="#1B4173"/>
+
+  <g stroke="#3DDC84" stroke-width="1.6" stroke-linecap="round">
+    <path d="M10.6 9.2 L9.6 5.6"/>
+    <path d="M17.4 9.2 L18.4 5.6"/>
+  </g>
+  <rect x="7" y="9" width="14" height="11" rx="5" fill="#3DDC84"/>
+  <circle cx="11.8" cy="14.2" r="1.15" fill="#1B4173"/>
+  <circle cx="16.2" cy="14.2" r="1.15" fill="#1B4173"/>
+
+  <path d="M24 8 h6.6 l3.4 3.4 V20.5 a1 1 0 0 1 -1 1 H25 a1 1 0 0 1 -1 -1 Z" fill="#FFFFFF"/>
+  <path d="M30.6 8 v3.4 h3.4 z" fill="#3D7BFD"/>
+  <rect x="25.9" y="14.4" width="6.2" height="1.5" rx="0.75" fill="#1B4173" fill-opacity="0.55"/>
+  <rect x="25.9" y="17.2" width="4.2" height="1.5" rx="0.75" fill="#1B4173" fill-opacity="0.35"/>
+
+  <rect x="18" y="23.6" width="4" height="5.4" fill="#FFFFFF"/>
+  <path d="M13.8 28.6 H26.2 L20 36 Z" fill="#FFFFFF"/>
 </svg>

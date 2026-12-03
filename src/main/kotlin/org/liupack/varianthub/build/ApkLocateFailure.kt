@@ -1,10 +1,8 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.build
 
 /**
  * APK 定位失败原因。
+ * @author LiuPack
  */
 enum class ApkLocateFailure {
     NO_OUTPUT_DIR,

@@ -6,7 +6,7 @@
 
 ### Added
 
-- 插件图标：`META-INF/pluginIcon.svg` 与暗色版（三层堆叠造型）；菜单动作图标 `icons/batchBuild.svg`，暗色主题自动切换 `_dark` 变体
+- 插件图标：`META-INF/pluginIcon.svg` 与暗色版（Android 机器人头 + APK 文件 + 构建箭头）；菜单动作图标 `icons/batchBuild.svg` 同构图 16×16，暗色主题自动切换 `_dark` 变体
 - 所有 Kotlin 顶层注释补充 `@author LiuPack`
 
 ### Fixed
