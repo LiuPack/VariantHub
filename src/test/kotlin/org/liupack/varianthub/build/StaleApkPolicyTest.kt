@@ -5,6 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.liupack.varianthub.model.TaskState
 
+/**
+ * @author LiuPack
+ */
 class StaleApkPolicyTest {
 
     @Test

@@ -9,6 +9,8 @@ import java.nio.file.Path
  * 守卫：主源码里不允许出现中文字面量（注释除外）。
  *
  * 所有用户可见文案必须走 `VariantHubBundle.message(...)`，否则英文环境下无法切换。
+ *
+ * @author LiuPack
  */
 class NoHardcodedCjkTest {
 

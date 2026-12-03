@@ -2,7 +2,7 @@ package org.liupack.varianthub.model
 
 /**
  * BuildRequest
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 data class BuildRequest(

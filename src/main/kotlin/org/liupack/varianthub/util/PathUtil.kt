@@ -4,6 +4,8 @@ import java.io.File
 
 /**
  * 路径解析与规范化。
+ *
+ * @author LiuPack
  */
 object PathUtil {
     /** 把可能为相对路径的配置解析到 [baseDir] 下；已是绝对路径则原样返回。 */

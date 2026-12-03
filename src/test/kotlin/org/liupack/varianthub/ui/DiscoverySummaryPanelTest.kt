@@ -9,6 +9,9 @@ import org.liupack.varianthub.model.AppTarget
 import org.liupack.varianthub.model.ReleaseVariant
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class DiscoverySummaryPanelTest {
 
     private fun target(name: String) = AppTarget(

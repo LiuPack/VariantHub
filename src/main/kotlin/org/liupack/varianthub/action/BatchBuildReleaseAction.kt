@@ -5,14 +5,17 @@ import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import org.liupack.varianthub.VariantHubBundle
 import org.liupack.varianthub.ui.BatchBuildDialog
+import org.liupack.varianthub.util.VariantHubIcons
 
 /**
  * Build / Tools 菜单入口：打开批量构建 Release APK 对话框。
+ *
+ * @author LiuPack
  */
 class BatchBuildReleaseAction : AnAction(
     VariantHubBundle.message("action.batchBuildRelease.text"),
     VariantHubBundle.message("action.batchBuildRelease.description"),
-    null,
+    VariantHubIcons.BatchBuild,
 ) {
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 

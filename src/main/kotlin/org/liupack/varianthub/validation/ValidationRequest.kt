@@ -6,6 +6,8 @@ import java.time.ZonedDateTime
 
 /**
  * 校验输入：已选变体 + 输出设置快照。
+ *
+ * @author LiuPack
  */
 data class ValidationRequest(
     val projectName: String,

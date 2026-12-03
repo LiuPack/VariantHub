@@ -5,6 +5,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * @author LiuPack
+ */
 class InMemorySecretStoreTest {
 
     private val store = InMemorySecretStore()

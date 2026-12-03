@@ -4,6 +4,8 @@ import java.nio.file.Path
 
 /**
  * Gradle 进程执行结果。
+ *
+ * @author LiuPack
  */
 sealed interface BuildRunResult {
     data class Completed(

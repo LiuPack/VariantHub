@@ -7,6 +7,9 @@ import org.junit.Test
 import org.liupack.varianthub.model.AppTarget
 import org.liupack.varianthub.model.ProjectSigningConfig
 
+/**
+ * @author LiuPack
+ */
 class ProjectSigningImporterTest {
 
     private fun app(module: String, vararg configs: ProjectSigningConfig) = AppTarget(

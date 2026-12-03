@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.liupack.varianthub.model.TaskState
 
+/**
+ * @author LiuPack
+ */
 class GradleOutputParserTest {
 
     private fun parse(vararg lines: String): ParseResult {

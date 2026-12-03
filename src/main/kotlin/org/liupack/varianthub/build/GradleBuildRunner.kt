@@ -10,6 +10,8 @@ import java.util.concurrent.TimeUnit
  * 启动 Gradle 进程、流式转发输出、写日志、支持取消。
  *
  * 取消语义：destroy 进程树并等待；Gradle 客户端断开后 daemon 会自行取消当前构建。
+ *
+ * @author LiuPack
  */
 class GradleBuildRunner {
 

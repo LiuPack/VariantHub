@@ -19,6 +19,8 @@ import javax.swing.event.DocumentListener
 
 /**
  * 应用与变体页：一行一个 release 变体，跨 app 勾选。
+ *
+ * @author LiuPack
  */
 class AppVariantPanel(
     discovery: DiscoveryResult,

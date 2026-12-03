@@ -9,6 +9,8 @@ import java.util.UUID
  * 把工程里已有的 signingConfig 转成插件 profile。
  *
  * **只导入路径与 alias，绝不导入口令**（口令仍需在签名页填写或由 PasswordSafe 提供）。
+ *
+ * @author LiuPack
  */
 object ProjectSigningImporter {
 

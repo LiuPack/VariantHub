@@ -9,6 +9,8 @@ import org.liupack.varianthub.model.AppTarget
  *
  * 不抛异常、不静默降级：模型缺失 / 无 app / 无 release 变体一律转成 [Issue]。
  * 同一个 Gradle 工程的多个源集模块（`.main` / `.unitTest` / `.androidTest`）按路径去重。
+ *
+ * @author LiuPack
  */
 class AndroidTargetDiscovery(private val reader: AndroidModelReader) {
 

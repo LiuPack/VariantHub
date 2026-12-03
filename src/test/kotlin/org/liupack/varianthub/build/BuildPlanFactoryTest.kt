@@ -13,6 +13,9 @@ import org.liupack.varianthub.signing.StoredSecret
 import java.io.File
 import java.time.ZonedDateTime
 
+/**
+ * @author LiuPack
+ */
 class BuildPlanFactoryTest {
 
     private val now = ZonedDateTime.parse("2026-11-30T11:30:00+08:00")

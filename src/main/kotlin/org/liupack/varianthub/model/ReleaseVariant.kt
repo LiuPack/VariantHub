@@ -5,7 +5,7 @@ import java.io.File
 /**
  * 一个 release 变体。
  *
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 data class ReleaseVariant(

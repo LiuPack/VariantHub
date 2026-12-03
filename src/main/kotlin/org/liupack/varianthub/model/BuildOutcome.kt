@@ -5,7 +5,7 @@ import java.nio.file.Path
 
 /**
  * BuildOutcome
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 data class BuildOutcome(

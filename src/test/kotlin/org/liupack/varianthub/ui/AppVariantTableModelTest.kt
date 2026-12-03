@@ -8,6 +8,9 @@ import org.liupack.varianthub.model.AppTarget
 import org.liupack.varianthub.model.ReleaseVariant
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class AppVariantTableModelTest {
 
     private fun variant(app: String, name: String, flavor: String, signed: Boolean = false) = ReleaseVariant(

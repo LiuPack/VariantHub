@@ -12,6 +12,8 @@ import java.util.zip.ZipOutputStream
  * 流式写 zip：先写 `.<name>.zip.tmp`，成功后原子替换目标文件。
  *
  * APK 已压缩，默认 STORED（CPU 更省）；STORED 需要预先算出 size / crc。
+ *
+ * @author LiuPack
  */
 class ZipPackager {
 

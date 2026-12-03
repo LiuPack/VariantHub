@@ -4,6 +4,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 项目级单实例锁：同一工程同一时刻只允许一次批量构建。
+ *
+ * @author LiuPack
  */
 class BuildLock {
 

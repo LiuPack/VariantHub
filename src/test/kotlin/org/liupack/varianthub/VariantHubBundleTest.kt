@@ -5,6 +5,8 @@ import org.junit.Test
 
 /**
  * 冒烟测试：验证资源包在测试运行时可用（T0 测试骨架）。
+ *
+ * @author LiuPack
  */
 class VariantHubBundleTest {
     @Test

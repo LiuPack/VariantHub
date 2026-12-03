@@ -3,7 +3,7 @@ package org.liupack.varianthub.model
 /**
  * 一个可构建的 Android application 模块。
  *
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 data class AppTarget(

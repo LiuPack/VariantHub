@@ -5,6 +5,8 @@ import java.nio.file.Path
 
 /**
  * 临时 secrets 文件句柄：`close()` 删除文件与目录，并注销 shutdown hook。
+ *
+ * @author LiuPack
  */
 class SecretsFile internal constructor(
     private val directory: Path,

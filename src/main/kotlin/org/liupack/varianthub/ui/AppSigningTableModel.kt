@@ -6,6 +6,8 @@ import javax.swing.table.AbstractTableModel
 
 /**
  * 应用 → 签名方式表：每个 app 指定"插件注入（选 profile）/ 复用项目签名 / 允许未签名"。
+ *
+ * @author LiuPack
  */
 class AppSigningTableModel(
     private val apps: List<AppTarget>,

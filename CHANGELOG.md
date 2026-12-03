@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- 插件图标：`META-INF/pluginIcon.svg` 与暗色版（三层堆叠造型）；菜单动作图标 `icons/batchBuild.svg`，暗色主题自动切换 `_dark` 变体
+- 所有 Kotlin 顶层注释补充 `@author LiuPack`
+
 ### Fixed
 
 - 打包条目名按「app + 变体名」匹配产物；此前只用变体名做键，不同 app 的同名变体（如 `freeRelease`）会互相覆盖，导致 zip 里条目名与实际 APK 错配、出现重名 `-2` 条目

@@ -10,6 +10,8 @@ import java.nio.file.Files
 
 /**
  * 构建前校验：选择、输出目录、模板变量、条目重名。
+ *
+ * @author LiuPack
  */
 object BatchBuildValidator {
 

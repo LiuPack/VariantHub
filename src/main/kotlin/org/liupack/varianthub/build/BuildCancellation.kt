@@ -4,6 +4,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 构建取消信号：UI 的 Stop 按钮置位，runner 轮询后杀进程树。
+ *
+ * @author LiuPack
  */
 class BuildCancellation {
 

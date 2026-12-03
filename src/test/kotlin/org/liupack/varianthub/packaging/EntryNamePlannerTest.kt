@@ -7,6 +7,9 @@ import org.liupack.varianthub.model.ReleaseVariant
 import java.io.File
 import java.nio.file.Path
 
+/**
+ * @author LiuPack
+ */
 class EntryNamePlannerTest {
 
     private fun variant(app: String, name: String) = ReleaseVariant(

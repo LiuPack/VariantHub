@@ -6,6 +6,8 @@ import javax.swing.table.AbstractTableModel
 
 /**
  * 应用与变体表模型：一行 = 一个 release 变体，跨 app 勾选即实现"多选 app + 多选 flavor"。
+ *
+ * @author LiuPack
  */
 class AppVariantTableModel(apps: List<AppTarget>) : AbstractTableModel() {
 

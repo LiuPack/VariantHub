@@ -11,6 +11,8 @@ import javax.swing.JTextArea
 /**
  * T1 阶段的临时展示面板：把发现结果渲染成只读文本。
  * T5 会用可多选的表格（AppVariantPanel）替换它。
+ *
+ * @author LiuPack
  */
 class DiscoverySummaryPanel(result: DiscoveryResult) : JPanel(BorderLayout()) {
     init {

@@ -6,22 +6,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
+/**
+ * @author LiuPack
+ */
 class SecretsFileWriterTest {
 
     @Test
     fun writesPropertiesAndDeletesOnClose() {
         val secrets = SecretsFileWriter.write(
             mapOf(
-                "appPos.storePassword" to "store-secret",
-                "appPos.keyPassword" to "key-secret",
+                "appOne.storePassword" to "store-secret",
+                "appOne.keyPassword" to "key-secret",
             ),
         )
         val path = secrets.path
         try {
             assertTrue(Files.isRegularFile(path))
             val text = Files.readAllLines(path).joinToString("\n")
-            assertTrue(text.contains("appPos.storePassword=store-secret"))
-            assertTrue(text.contains("appPos.keyPassword=key-secret"))
+            assertTrue(text.contains("appOne.storePassword=store-secret"))
+            assertTrue(text.contains("appOne.keyPassword=key-secret"))
         } finally {
             secrets.close()
         }

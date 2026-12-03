@@ -8,6 +8,9 @@ import org.liupack.varianthub.model.AppTarget
 import org.liupack.varianthub.model.SigningChoice
 import org.liupack.varianthub.model.SigningProfile
 
+/**
+ * @author LiuPack
+ */
 class AppSigningTableModelTest {
 
     private val modes = listOf("使用指定 profile", "复用项目 release 签名", "允许未签名")

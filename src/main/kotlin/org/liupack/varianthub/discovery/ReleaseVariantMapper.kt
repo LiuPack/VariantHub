@@ -4,6 +4,8 @@ import org.liupack.varianthub.model.ReleaseVariant
 
 /**
  * 纯逻辑映射：模块快照 → release 变体列表。
+ *
+ * @author LiuPack
  */
 object ReleaseVariantMapper {
     private const val RELEASE = "release"

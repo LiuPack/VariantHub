@@ -10,6 +10,9 @@ import org.liupack.varianthub.util.Redactor
 import java.nio.file.Files
 import java.nio.file.Path
 
+/**
+ * @author LiuPack
+ */
 class GradleBuildRunnerTest {
 
     @get:Rule

@@ -8,6 +8,8 @@ import java.io.InputStream
  * 并发读取进程的多路输出，按行解码（UTF-8 优先、失败回退本地编码）并脱敏后交给 sink。
  *
  * 独立成对象以便用 ByteArrayInputStream 单测（不需要真的起进程）。
+ *
+ * @author LiuPack
  */
 object BuildOutputPump {
 

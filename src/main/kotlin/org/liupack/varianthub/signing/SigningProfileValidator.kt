@@ -10,6 +10,8 @@ import java.time.temporal.ChronoUnit
  * keystore 校验：文件可用 → 类型（AUTO 时探测）→ storePassword → alias → keyPassword → 证书有效期。
  *
  * 纯 JDK 实现，不依赖 IDE，可单测。返回结构化失败原因，界面按 [SigningFailure] 本地化文案。
+ *
+ * @author LiuPack
  */
 object SigningProfileValidator {
 

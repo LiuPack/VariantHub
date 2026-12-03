@@ -6,6 +6,8 @@ import org.liupack.varianthub.model.AppTarget
  * 发现结果：可构建的 app 列表 + 问题列表。
  *
  * [apps] 为空且 [issues] 含 ERROR 时，表示模型未就绪或项目中没有可构建的 app。
+ *
+ * @author LiuPack
  */
 data class DiscoveryResult(
     val apps: List<AppTarget>,

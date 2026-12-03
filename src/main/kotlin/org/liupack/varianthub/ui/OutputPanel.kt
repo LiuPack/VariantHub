@@ -25,6 +25,8 @@ import javax.swing.event.DocumentListener
 
 /**
  * 输出与打包页：名称模板 + 实时预览、输出目录、打包选项。
+ *
+ * @author LiuPack
  */
 class OutputPanel(
     private val project: Project,

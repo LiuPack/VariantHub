@@ -4,6 +4,8 @@ import java.nio.file.Path
 
 /**
  * 拼装命令所需的原始输入。
+ *
+ * @author LiuPack
  */
 data class GradleCommandRequest(
     val gradleRoot: Path,

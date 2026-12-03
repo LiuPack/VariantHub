@@ -15,6 +15,8 @@ import kotlin.io.path.nameWithoutExtension
  * 找不到时回退扫描 outputs/apk 目录树（按 flavor 目录名匹配）。
  *
  * 不假设 APK 文件名：业务工程会用 `applicationVariants` 改 outputFileName。
+ *
+ * @author LiuPack
  */
 class ApkLocator {
 

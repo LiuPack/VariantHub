@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class SigningProfileValidatorTest {
 
     private val keystore = File("src/test/resources/keystore/vh-test.jks")

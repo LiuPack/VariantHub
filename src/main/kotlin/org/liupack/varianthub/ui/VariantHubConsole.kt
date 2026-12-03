@@ -16,6 +16,8 @@ import com.intellij.openapi.util.Disposer
  *
  * 线程约束：`ConsoleViewImpl` 的创建与 `showRunContent` 只能在 EDT 执行；
  * 打印可以从任意线程调用 —— 这里把文本累积后统一切到 EDT 刷新，既保证顺序又避免刷爆 EDT。
+ *
+ * @author LiuPack
  */
 class VariantHubConsole(private val project: Project) : Disposable {
 

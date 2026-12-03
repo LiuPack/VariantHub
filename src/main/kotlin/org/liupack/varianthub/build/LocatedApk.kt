@@ -4,6 +4,8 @@ import java.nio.file.Path
 
 /**
  * 一个已定位的 APK 文件。
+ *
+ * @author LiuPack
  */
 data class LocatedApk(
     val variantName: String,

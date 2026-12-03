@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class AndroidTargetDiscoveryTest {
 
     private fun variant(name: String = "paidRelease", buildType: String = "release") = RawVariant(

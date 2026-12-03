@@ -29,6 +29,8 @@ import java.time.Instant
  * VARIANTHUB_E2E_STORE_PASS=...  VARIANTHUB_E2E_KEY_PASS=...  VARIANTHUB_E2E_ALIAS=...
  * VARIANTHUB_E2E_JAVA_HOME=D:/Android/Jdk      # 业务工程用的 Gradle JDK（AGP 8.1 需 JDK 17）
  * ```
+ *
+ * @author LiuPack
  */
 class GradleE2ESmokeTest {
 

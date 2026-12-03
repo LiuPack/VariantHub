@@ -12,6 +12,9 @@ import java.nio.file.Files
 import java.nio.file.attribute.FileTime
 import java.time.Instant
 
+/**
+ * @author LiuPack
+ */
 class ApkLocatorTest {
 
     @get:Rule

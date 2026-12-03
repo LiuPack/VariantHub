@@ -9,6 +9,8 @@ import java.util.Properties
  * 可选的构建后签名复核：调用 Android SDK 的 `apksigner` 校验产物证书。
  *
  * 默认关闭；找不到 SDK / apksigner 时只提示跳过，不影响构建结果。
+ *
+ * @author LiuPack
  */
 data class SignatureCheckResult(
     val valid: Boolean,

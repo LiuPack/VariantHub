@@ -4,6 +4,8 @@ import org.liupack.varianthub.model.TaskState
 
 /**
  * 输出解析快照。
+ *
+ * @author LiuPack
  */
 data class ParseResult(
     val taskStates: Map<String, TaskState>,

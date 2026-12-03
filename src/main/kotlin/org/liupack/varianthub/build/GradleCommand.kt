@@ -4,6 +4,8 @@ import java.nio.file.Path
 
 /**
  * 已拼装好的一次 Gradle 调用。参数里**不带任何口令**。
+ *
+ * @author LiuPack
  */
 data class GradleCommand(
     val workingDirectory: Path,

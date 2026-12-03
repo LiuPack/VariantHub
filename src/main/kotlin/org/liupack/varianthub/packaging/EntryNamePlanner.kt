@@ -8,6 +8,8 @@ import org.liupack.varianthub.model.ReleaseVariant
  *
  * 键必须是 **app + 变体名**：不同 app 常有同名变体（例如都叫 `freeRelease`），
  * 只按变体名建映射会让后一个覆盖前一个，打包出来的条目名与 APK 内容错配。
+ *
+ * @author LiuPack
  */
 object EntryNamePlanner {
 

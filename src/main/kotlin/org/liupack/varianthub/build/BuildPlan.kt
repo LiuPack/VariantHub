@@ -4,6 +4,8 @@ import org.liupack.varianthub.signing.SigningInjection
 
 /**
  * 一次批量构建的完整计划（纯数据，可直接单测）。
+ *
+ * @author LiuPack
  */
 data class BuildPlan(
     val tasks: List<String>,

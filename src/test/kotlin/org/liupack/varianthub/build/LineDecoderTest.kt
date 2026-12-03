@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.nio.charset.Charset
 
+/**
+ * @author LiuPack
+ */
 class LineDecoderTest {
 
     private val gbk = Charset.forName("GBK")
@@ -23,8 +26,8 @@ class LineDecoderTest {
 
     @Test
     fun decodesAscii() {
-        val bytes = "> Task :appPos:assemble".toByteArray(Charsets.US_ASCII)
-        assertEquals("> Task :appPos:assemble", decoder.decode(bytes, bytes.size))
+        val bytes = "> Task :appOne:assemble".toByteArray(Charsets.US_ASCII)
+        assertEquals("> Task :appOne:assemble", decoder.decode(bytes, bytes.size))
     }
 
     @Test

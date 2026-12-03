@@ -4,6 +4,8 @@ import java.nio.file.Path
 
 /**
  * 打包结果。
+ *
+ * @author LiuPack
  */
 sealed interface ZipPackResult {
     data class Packed(

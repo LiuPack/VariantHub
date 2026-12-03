@@ -10,6 +10,8 @@ import java.util.Properties
  * plugin.xml 的 i18n 守卫：
  * 1. 描述符里不允许出现中文等 CJK 字符（可本地化文案必须走 resource bundle）；
  * 2. 若出现 `%key` 形式的 bundle 引用，key 必须在基础 bundle 中存在。
+ *
+ * @author LiuPack
  */
 class PluginXmlI18nTest {
 

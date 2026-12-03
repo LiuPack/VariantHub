@@ -4,6 +4,8 @@ import java.time.Instant
 
 /**
  * 证书摘要，用于"测试签名"结果展示。
+ *
+ * @author LiuPack
  */
 data class CertificateInfo(
     val subject: String,

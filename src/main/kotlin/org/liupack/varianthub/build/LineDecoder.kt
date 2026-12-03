@@ -10,6 +10,8 @@ import java.nio.charset.CodingErrorAction
  *
  * Windows 上 Gradle/Javac 常按系统本地编码（如 GBK）输出，而我们的 JVM 默认是 UTF-8，
  * 直接按 UTF-8 读会得到乱码。这里先严格按 UTF-8 解码，失败再回退到 [fallback]。
+ *
+ * @author LiuPack
  */
 class LineDecoder(private val fallback: Charset = defaultFallback()) {
 

@@ -9,6 +9,8 @@ import java.util.Properties
  * 把口令写进系统临时目录下的独立文件，供 init 脚本读取。
  *
  * 注意：本类不记录日志、不打印内容；文件名固定为 secrets.properties。
+ *
+ * @author LiuPack
  */
 object SecretsFileWriter {
 

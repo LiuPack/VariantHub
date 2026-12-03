@@ -12,6 +12,8 @@ import com.intellij.util.xmlb.annotations.XCollection
  * 项目级设置：存 `.idea/variantHub.xml`。
  *
  * **口令绝不进这里** —— 口令只在 IDE PasswordSafe（勾选"记住密码"时）或本次内存中。
+ *
+ * @author LiuPack
  */
 @Service(Service.Level.PROJECT)
 @State(name = "VariantHubSettings", storages = [Storage("variantHub.xml")])

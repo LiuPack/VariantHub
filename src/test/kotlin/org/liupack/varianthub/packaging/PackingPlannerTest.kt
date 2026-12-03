@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.liupack.varianthub.build.BuildResultKind
 
+/**
+ * @author LiuPack
+ */
 class PackingPlannerTest {
 
     private fun decide(

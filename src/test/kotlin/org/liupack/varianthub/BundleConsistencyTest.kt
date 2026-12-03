@@ -7,6 +7,8 @@ import java.util.Properties
 
 /**
  * 资源包一致性：基础文件必须是英文（无中日韩字符），且 `_zh_CN` 与基础文件键集合完全一致。
+ *
+ * @author LiuPack
  */
 class BundleConsistencyTest {
 

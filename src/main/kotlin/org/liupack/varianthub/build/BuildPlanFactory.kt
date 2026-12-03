@@ -22,6 +22,8 @@ import java.time.ZonedDateTime
  * 由 UI 选择生成 [BuildPlan]：任务列表、签名注入配置、secrets 内容、zip 与条目名。
  *
  * 纯逻辑：不碰文件系统（storeFile 只做路径解析字符串处理），便于单测。
+ *
+ * @author LiuPack
  */
 object BuildPlanFactory {
 

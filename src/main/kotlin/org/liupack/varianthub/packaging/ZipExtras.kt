@@ -10,6 +10,8 @@ import java.time.Instant
  * zip 内的可选附加项：SHA256SUMS.txt、build-info.json、mapping 文件。
  *
  * **绝不包含口令、keystore 内容或 secrets 文件路径。**
+ *
+ * @author LiuPack
  */
 object ZipExtras {
 

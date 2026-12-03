@@ -3,7 +3,7 @@ package org.liupack.varianthub.model
 /**
  * 每个 app 的签名方式。
  *
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 sealed class SigningChoice {

@@ -5,6 +5,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 项目级构建锁注册表：同一工程同一时刻只允许一次批量构建。
+ *
+ * @author LiuPack
  */
 object BuildLockRegistry {
 

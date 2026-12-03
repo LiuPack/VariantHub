@@ -6,6 +6,8 @@ import java.security.MessageDigest
 
 /**
  * 流式计算文件 SHA-256，避免整读大 APK。
+ *
+ * @author LiuPack
  */
 object Sha256 {
 

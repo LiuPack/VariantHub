@@ -8,6 +8,8 @@ import java.nio.file.Path
  * 可选 `--continue` / `--offline`，注入 init 脚本与 secrets 文件参数，去重排序任务名。
  *
  * 额外参数走白名单：拒绝任何看起来像口令的参数，避免口令进 argv。
+ *
+ * @author LiuPack
  */
 class GradleCommandBuilder(private val isWindows: Boolean = defaultIsWindows()) {
 

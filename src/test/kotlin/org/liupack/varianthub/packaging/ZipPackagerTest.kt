@@ -11,6 +11,9 @@ import org.liupack.varianthub.model.ZipCompression
 import java.nio.file.Files
 import java.util.zip.ZipFile
 
+/**
+ * @author LiuPack
+ */
 class ZipPackagerTest {
 
     @get:Rule

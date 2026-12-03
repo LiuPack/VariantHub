@@ -14,6 +14,9 @@ import org.liupack.varianthub.ui.BuildOutputSettings
 import org.liupack.varianthub.ui.SigningSettings
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class SettingsMapperTest {
 
     private fun variant(app: String, name: String) = ReleaseVariant(

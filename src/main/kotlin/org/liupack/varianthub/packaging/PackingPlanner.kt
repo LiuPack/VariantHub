@@ -9,6 +9,8 @@ import org.liupack.varianthub.build.BuildResultKind
  * - 全部成功 → 正常命名
  * - 部分失败且允许 partial → 打包成功项，名字加 `-partial`
  * - 部分失败且不允许 partial（严格模式）→ 不打包
+ *
+ * @author LiuPack
  */
 data class PackingDecision(
     val shouldPack: Boolean,

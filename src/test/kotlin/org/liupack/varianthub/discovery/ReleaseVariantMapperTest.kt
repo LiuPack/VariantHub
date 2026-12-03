@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * @author LiuPack
+ */
 class ReleaseVariantMapperTest {
 
     private val buildFolder = File("build/appOne")

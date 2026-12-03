@@ -7,6 +7,9 @@ import org.liupack.varianthub.util.Redactor
 import java.io.ByteArrayInputStream
 import java.nio.charset.Charset
 
+/**
+ * @author LiuPack
+ */
 class BuildOutputPumpTest {
 
     private val gbk = Charset.forName("GBK")
@@ -51,13 +54,13 @@ class BuildOutputPumpTest {
     @Test
     fun decodesGbkChineseOutput() {
         val lines = mutableListOf<String>()
-        val text = "VariantHub: 已为 :appPos 注入签名\n"
+        val text = "VariantHub: 已为 :appOne 注入签名\n"
         BuildOutputPump.pump(
             listOf(ByteArrayInputStream(text.toByteArray(gbk))),
             Redactor(),
             LineDecoder(gbk),
         ) { lines += it }
-        assertEquals(listOf("VariantHub: 已为 :appPos 注入签名"), lines.toList())
+        assertEquals(listOf("VariantHub: 已为 :appOne 注入签名"), lines.toList())
     }
 
     @Test

@@ -3,6 +3,9 @@ package org.liupack.varianthub.packaging
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * @author LiuPack
+ */
 class UniqueNameAllocatorTest {
 
     @Test

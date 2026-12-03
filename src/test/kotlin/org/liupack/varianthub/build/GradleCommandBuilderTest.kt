@@ -9,6 +9,9 @@ import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
 import java.nio.file.Path
 
+/**
+ * @author LiuPack
+ */
 class GradleCommandBuilderTest {
 
     @get:Rule

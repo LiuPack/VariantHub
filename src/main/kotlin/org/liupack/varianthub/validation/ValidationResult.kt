@@ -4,6 +4,8 @@ import org.liupack.varianthub.discovery.Issue
 
 /**
  * 校验结果：问题列表 + 渲染后的名称（供预览与后续构建使用）。
+ *
+ * @author LiuPack
  */
 data class ValidationResult(
     val issues: List<Issue>,

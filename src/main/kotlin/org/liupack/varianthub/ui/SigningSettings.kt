@@ -8,6 +8,8 @@ import org.liupack.varianthub.signing.StoredSecret
  * 签名页的可变状态（持久化在 T5.8 完成）。
  *
  * 口令只存在于 [passwordByProfile]（内存），勾选"记住密码"时才写入 IDE 凭据库。
+ *
+ * @author LiuPack
  */
 class SigningSettings {
     val profiles: MutableList<SigningProfile> = mutableListOf()

@@ -6,6 +6,8 @@ import org.liupack.varianthub.model.TaskState
  * 解析 Gradle `--console=plain` 输出中的任务状态与总体结果。
  *
  * 只作为辅助事实：APK 是否存在以 ApkLocator 为准。
+ *
+ * @author LiuPack
  */
 class GradleOutputParser {
 

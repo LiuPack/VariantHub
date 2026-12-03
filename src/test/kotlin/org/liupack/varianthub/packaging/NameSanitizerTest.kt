@@ -5,6 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author LiuPack
+ */
 class NameSanitizerTest {
 
     @Test
@@ -38,17 +41,17 @@ class NameSanitizerTest {
 
     @Test
     fun keepsDirectorySeparatorsInEntryPath() {
-        assertEquals("appPos/aliRelease.apk", NameSanitizer.sanitizeEntryPath("appPos/aliRelease.apk"))
+        assertEquals("appOne/ossRelease.apk", NameSanitizer.sanitizeEntryPath("appOne/ossRelease.apk"))
     }
 
     @Test
     fun sanitizesEachPathSegment() {
-        assertEquals("appPos/ab.apk", NameSanitizer.sanitizeEntryPath("app:Pos/a?b.apk"))
+        assertEquals("appOne/ab.apk", NameSanitizer.sanitizeEntryPath("app:One/a?b.apk"))
     }
 
     @Test
     fun dropsDotSegments() {
-        assertEquals("appPos/x.apk", NameSanitizer.sanitizeEntryPath("appPos/../x.apk"))
+        assertEquals("appOne/x.apk", NameSanitizer.sanitizeEntryPath("appOne/../x.apk"))
     }
 
     @Test

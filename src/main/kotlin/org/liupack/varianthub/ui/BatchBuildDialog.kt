@@ -31,6 +31,8 @@ import javax.swing.SwingUtilities
 
 /**
  * 批量构建对话框：应用与变体 / 签名 / 输出与打包 三页签 + 底部校验栏。
+ *
+ * @author LiuPack
  */
 class BatchBuildDialog(
     private val project: Project,

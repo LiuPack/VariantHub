@@ -4,6 +4,8 @@ import org.liupack.varianthub.model.ZipCompression
 
 /**
  * 输出与打包页的可变设置（持久化在 T5.8 完成）。
+ *
+ * @author LiuPack
  */
 data class BuildOutputSettings(
     var outputDir: String = "",

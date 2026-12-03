@@ -9,6 +9,8 @@ import org.liupack.varianthub.ui.SigningSettings
 
 /**
  * XML 状态与 UI 状态之间的纯映射（不碰 PasswordSafe，可单测）。
+ *
+ * @author LiuPack
  */
 object SettingsMapper {
 

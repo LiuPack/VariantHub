@@ -17,6 +17,8 @@ import com.intellij.openapi.project.Project
  *    Gradle 路径相同，由 [AndroidTargetDiscovery] 去重；
  * 2. `GradleAndroidModel.getVariants()` 实测只返回 1 个（当前选中）变体，
  *    完整列表在 `IdeAndroidProject.coreVariants`，见 [VariantSourceSelector]。
+ *
+ * @author LiuPack
  */
 class SyncedAndroidModelReader(private val project: Project) : AndroidModelReader {
 

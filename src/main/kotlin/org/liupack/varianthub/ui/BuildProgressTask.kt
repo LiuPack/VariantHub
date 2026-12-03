@@ -46,6 +46,8 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 后台执行：生成脚本/口令文件 → 启动 Gradle → 实时输出到 Run 工具窗 → 解析 → 定位 APK → 打包 → 清理。
+ *
+ * @author LiuPack
  */
 class BuildProgressTask(
     private val project: Project,

@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
 
+/**
+ * @author LiuPack
+ */
 class VariantHubBundleLocaleTest {
 
     @Test

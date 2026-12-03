@@ -6,6 +6,8 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 由选择结果构造模板变量值，UI 预览与校验器共用同一套规则。
+ *
+ * @author LiuPack
  */
 object TemplateValues {
 

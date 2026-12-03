@@ -5,7 +5,7 @@ import java.nio.file.Path
 /**
  * 一个已构建并核验的 APK。
  *
- * @author liuxin5690
+ * @author LiuPack
  * @since 2026/11/30
  */
 data class ApkArtifact(

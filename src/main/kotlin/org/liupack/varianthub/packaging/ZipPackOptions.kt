@@ -5,6 +5,8 @@ import org.liupack.varianthub.model.ZipCompression
 
 /**
  * 打包选项。
+ *
+ * @author LiuPack
  */
 data class ZipPackOptions(
     val compression: ZipCompression = ZipCompression.STORED,

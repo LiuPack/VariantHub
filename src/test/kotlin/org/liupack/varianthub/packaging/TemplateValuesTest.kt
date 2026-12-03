@@ -6,6 +6,9 @@ import org.liupack.varianthub.model.ReleaseVariant
 import java.io.File
 import java.time.ZonedDateTime
 
+/**
+ * @author LiuPack
+ */
 class TemplateValuesTest {
 
     private val now = ZonedDateTime.parse("2026-11-30T09:05:07+08:00")

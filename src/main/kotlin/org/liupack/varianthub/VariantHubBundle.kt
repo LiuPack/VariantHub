@@ -18,6 +18,8 @@ import java.util.concurrent.ConcurrentHashMap
  * 1. 不能用 JVM 默认 locale —— 英文 IDE + 中文系统时会误判成中文；
  * 2. 不用 `java.util.ResourceBundle` —— 平台对它做过补丁，会忽略传入 locale。
  *    这里直接按文件名读 UTF-8 properties。
+ *
+ * @author LiuPack
  */
 object VariantHubBundle {
 

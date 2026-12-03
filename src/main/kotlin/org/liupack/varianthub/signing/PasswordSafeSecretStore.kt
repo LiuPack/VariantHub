@@ -9,6 +9,8 @@ import com.intellij.ide.passwordSafe.PasswordSafe
  * 生产实现：每个 profile 在 IDE 凭据库里占两条记录（storePassword / keyPassword）。
  *
  * service 名带工程路径，避免多工程互相覆盖；用户名为 profileId。
+ *
+ * @author LiuPack
  */
 class PasswordSafeSecretStore(private val projectPath: String) : SecretStore {
 

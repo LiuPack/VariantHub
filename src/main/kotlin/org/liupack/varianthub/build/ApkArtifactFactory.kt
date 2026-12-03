@@ -7,6 +7,8 @@ import java.nio.file.Files
 
 /**
  * 由定位结果组装 [ApkArtifact]（大小 / SHA-256 / 未签名标记）。
+ *
+ * @author LiuPack
  */
 object ApkArtifactFactory {
 

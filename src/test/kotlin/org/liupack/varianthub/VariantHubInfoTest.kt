@@ -7,6 +7,8 @@ import java.io.File
 
 /**
  * 保证 [VariantHubInfo.VERSION] 与 gradle.properties 的 version 不漂移。
+ *
+ * @author LiuPack
  */
 class VariantHubInfoTest {
 

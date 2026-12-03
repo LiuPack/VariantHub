@@ -7,6 +7,8 @@ import java.io.File
  *
  * [ideModuleName] 是 IntelliJ 模块名（可能带 `.main` / `.unitTest` 源集后缀），
  * [moduleName] 是从 Gradle 路径推导的短名（`appThree`），用于展示。
+ *
+ * @author LiuPack
  */
 data class RawModule(
     val modulePath: String,

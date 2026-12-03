@@ -22,6 +22,8 @@ import javax.swing.table.AbstractTableModel
 
 /**
  * 构建结果弹窗：APK 列表、失败项、zip 与日志路径。
+ *
+ * @author LiuPack
  */
 class BuildResultDialog(
     private val project: Project,

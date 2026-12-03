@@ -39,6 +39,8 @@ import javax.swing.event.DocumentListener
 
 /**
  * 签名页：profile 增删改复制、keystore 表单、测试签名，以及 app → 签名方式表。
+ *
+ * @author LiuPack
  */
 class SigningPanel(
     private val project: Project,
