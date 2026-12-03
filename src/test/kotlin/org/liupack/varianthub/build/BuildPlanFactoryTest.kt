@@ -152,6 +152,21 @@ class BuildPlanFactoryTest {
     }
 
     @Test
+    fun keepsEntryNamesDistinctForSameVariantNameAcrossApps() {
+        val built = (
+            plan(
+                selected = listOf(
+                    variant(app = "appOne", modulePath = ":appOne", name = "freeRelease"),
+                    variant(app = "appTwo", modulePath = ":appTwo", name = "freeRelease"),
+                ),
+                choices = mapOf(":appOne" to SigningChoice.Project, ":appTwo" to SigningChoice.Project),
+            ) as BuildPlanOutcome.Ready
+            ).plan
+        assertEquals(2, built.entryNames.distinct().size)
+        assertTrue(built.entryNames.all { it.contains("freeRelease") })
+    }
+
+    @Test
     fun makesEntryNamesUnique() {
         val outcome = plan(
             selected = listOf(variant(name = "ossRelease"), variant(name = "proRelease")),

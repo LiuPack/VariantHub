@@ -27,8 +27,8 @@ import org.liupack.varianthub.build.StaleApkPolicy
 import org.liupack.varianthub.model.ApkArtifact
 import org.liupack.varianthub.model.BuildOutcome
 import org.liupack.varianthub.model.ReleaseVariant
+import org.liupack.varianthub.packaging.EntryNamePlanner
 import org.liupack.varianthub.packaging.PackingPlanner
-import org.liupack.varianthub.packaging.UniqueNameAllocator
 import org.liupack.varianthub.packaging.ZipExtras
 import org.liupack.varianthub.packaging.ZipEntrySource
 import org.liupack.varianthub.packaging.ZipPackOptions
@@ -148,8 +148,8 @@ class BuildProgressTask(
                 for (variant in selectedVariants) {
                     // 任务失败的变体不采用磁盘上的旧 APK，直接跳过
                     if (variant.assembleTask in failedTasks) {
-                        failures += "${variant.name}: TASK_FAILED"
-                        sink.error(VariantHubBundle.message("build.taskFailed", variant.name))
+                        failures += "${label(variant)}: TASK_FAILED"
+                        sink.error(VariantHubBundle.message("build.taskFailed", label(variant)))
                         continue
                     }
                     val taskState = parse.taskStates[variant.assembleTask]
@@ -165,8 +165,8 @@ class BuildProgressTask(
                                 StaleApkPolicy.isAcceptable(apk.stale, taskState)
                             }
                             if (acceptable.size < located.apks.size) {
-                                failures += "${variant.name}: STALE_APK"
-                                sink.error(VariantHubBundle.message("build.staleSkipped", variant.name))
+                                failures += "${label(variant)}: STALE_APK"
+                                sink.error(VariantHubBundle.message("build.staleSkipped", label(variant)))
                             }
                             acceptable.forEach { apk ->
                                 artifacts += ApkArtifactFactory.create(variant, apk)
@@ -174,8 +174,8 @@ class BuildProgressTask(
                             }
                         }
                         is ApkLocateOutcome.Missing -> {
-                            failures += "${variant.name}: ${located.failure}"
-                            sink.error(VariantHubBundle.message("build.missingApk", variant.name, located.failure.name))
+                            failures += "${label(variant)}: ${located.failure}"
+                            sink.error(VariantHubBundle.message("build.missingApk", label(variant), located.failure.name))
                         }
                     }
                 }
@@ -230,27 +230,20 @@ class BuildProgressTask(
             return null
         }
         indicator.text = VariantHubBundle.message("build.packing")
-        val baseNames = selectedVariants.mapIndexed { index, variant ->
-            variant.name to plan.entryNames.getOrElse(index) { variant.name + ".apk" }
-        }.toMap()
-        val allocator = UniqueNameAllocator()
-        val entryNameByArtifact = LinkedHashMap<ApkArtifact, String>()
-        val entries = artifacts.map { artifact ->
-            val name = allocator.allocate(baseNames[artifact.variant] ?: (artifact.variant + ".apk"))
-            entryNameByArtifact[artifact] = name
-            ZipEntrySource(name, artifact.file)
-        }.toMutableList()
+        val entryNameByArtifact = EntryNamePlanner.plan(selectedVariants, plan.entryNames, artifacts)
+        val entries = entryNameByArtifact.map { (artifact, name) -> ZipEntrySource(name, artifact.file) }.toMutableList()
 
         val zipName = decision.zipName
 
         // 可选附加项（默认关闭）
         if (settings.includeMappings) {
             artifacts.forEach { artifact ->
-                val variant = selectedVariants.firstOrNull { it.name == artifact.variant } ?: return@forEach
+                val variant = selectedVariants.firstOrNull { it.app == artifact.app && it.name == artifact.variant }
+                    ?: return@forEach
                 val mapping = ZipExtras.findMappingFile(variant)
                 if (mapping != null) {
                     entries += ZipEntrySource(ZipExtras.mappingEntryName(artifact), mapping)
-                    sink.println(VariantHubBundle.message("build.mappingAdded", variant.name))
+                    sink.println(VariantHubBundle.message("build.mappingAdded", label(variant)))
                 }
             }
         }
@@ -335,6 +328,9 @@ class BuildProgressTask(
     }
 
     private fun pluginVersion(): String = org.liupack.varianthub.VariantHubInfo.VERSION
+
+    /** 日志与失败项都用 "app:variant"，避免同名变体看起来一样。 */
+    private fun label(variant: ReleaseVariant): String = variant.app + ":" + variant.name
 
     private fun notifyResult(outcome: BuildOutcome, zipPath: Path?) {
         val type = when {
