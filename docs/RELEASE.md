@@ -16,7 +16,7 @@
 | 变更说明 | 自动 | 由 `CHANGELOG.md` 对应版本段落生成 |
 | 图标 | 已有 | `META-INF/pluginIcon.svg`（40×40，含 `_dark`） |
 | 截图 | 待截 | 3–5 张，建议 1440×900 PNG |
-| 许可证 | 非商业（`LICENSE`） | 免费使用，商业用途需书面许可；Marketplace 选 Free + 自定义 EULA 指到仓库 |
+| 许可证 | MIT（`LICENSE`） | 允许商用、修改、再分发，保留版权声明即可；Marketplace 选 Free |
 | 支持/问题链接 | 已定 | 仓库 https://github.com/LiuPack/VariantHub ，反馈走 Issues |
 | 分类/标签 | 卖场里选 | 建议 Tools、Build；标签 android、apk 等 |
 | 价格 | 免费 | 不涉及付费、收款与隐私政策 |
@@ -28,7 +28,7 @@
 3. **Description**：粘贴 Long description（支持 HTML）
 4. **Categories**：Tools、Build
 5. **Tags**：android, apk, batch, build, release, signing, packaging
-6. **License**：Free；EULA 指向 https://github.com/LiuPack/VariantHub/blob/main/LICENSE
+6. **License**：MIT（Free）；EULA 指向 https://github.com/LiuPack/VariantHub/blob/main/LICENSE
 7. **Screenshots**：至少 1 张，建议 3–5 张
 8. **Change notes**：自动，无需手填
 9. **Vendor**：LiuPack + 账号邮箱

@@ -91,7 +91,7 @@ APK 通过 AGP 的 `output-metadata.json` 定位，兼容自定义 `outputFileNa
 
 - 仓库：https://github.com/LiuPack/VariantHub
 - 问题反馈：https://github.com/LiuPack/VariantHub/issues
-- 许可：非商业使用（见 `LICENSE`），商业用途需作者书面许可
+- 许可：MIT（见 `LICENSE`）
 
 ## 已知限制
 

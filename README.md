@@ -99,7 +99,7 @@ operating system locale.
 
 - Repository: https://github.com/LiuPack/VariantHub
 - Issues / feedback: https://github.com/LiuPack/VariantHub/issues
-- License: non-commercial (see `LICENSE`); commercial use requires written permission
+- License: MIT (see `LICENSE`)
 
 ## Known limitations
 
