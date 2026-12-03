@@ -44,6 +44,14 @@ intellijPlatform {
             sinceBuild = "262"
             untilBuild = "262.*"
         }
+
+        // 发布到 Marketplace 时，change notes 取 CHANGELOG.md 中与 version 对应的段落
+        changeNotes = provider {
+            val version = providers.gradleProperty("version").get()
+            runCatching {
+                changelog.renderItem(changelog.get(version), org.jetbrains.changelog.Changelog.OutputType.HTML)
+            }.getOrElse { "" }
+        }
     }
 
     // 跳过搜索选项索引，减少构建时间与字符串依赖
