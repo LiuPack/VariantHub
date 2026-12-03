@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.build
 
 /**
  * 从 Gradle 输出里识别"Gradle JDK 与工程不匹配"的典型报错，用于给出可操作提示。
+ *
+ * @author LiuPack
  */
 object JavaCompatibilityHint {
 

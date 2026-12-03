@@ -1,11 +1,10 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.packaging
 
 /**
  * 文件 / zip 条目名清洗：
  * 去掉 `<>:"/\\|?*` 与控制字符、末尾点与空格；Windows 保留名加前缀；限制长度。
+ *
+ * @author LiuPack
  */
 object NameSanitizer {
 

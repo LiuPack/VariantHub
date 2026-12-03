@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.model
 
 /**
  * 一个签名配置（profile）。口令不在此模型中：口令只存 IDE PasswordSafe / 本次内存。
+ *
+ * @author LiuPack
  */
 data class SigningProfile(
     val id: String,

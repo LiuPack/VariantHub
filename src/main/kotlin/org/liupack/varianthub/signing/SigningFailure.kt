@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.signing
 
 /**
  * 签名校验失败的分类，用于界面本地化文案与自动化断言。
+ *
+ * @author LiuPack
  */
 enum class SigningFailure {
     STORE_FILE_MISSING,

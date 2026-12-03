@@ -27,8 +27,8 @@ class PasswordSafeSecretStore(private val projectPath: String) : SecretStore {
     }
 
     override fun clear(profileId: String) {
-        PasswordSafe.instance.set(attributes(profileId, STORE_KIND), null)
-        PasswordSafe.instance.set(attributes(profileId, KEY_KIND), null)
+        PasswordSafe.instance[attributes(profileId, STORE_KIND)] = null
+        PasswordSafe.instance[attributes(profileId, KEY_KIND)] = null
     }
 
     private fun attributes(profileId: String, kind: String): CredentialAttributes =
@@ -39,9 +39,9 @@ class PasswordSafeSecretStore(private val projectPath: String) : SecretStore {
 
     private fun write(attributes: CredentialAttributes, profileId: String, value: String?) {
         if (value.isNullOrEmpty()) {
-            PasswordSafe.instance.set(attributes, null)
+            PasswordSafe.instance[attributes] = null
         } else {
-            PasswordSafe.instance.set(attributes, Credentials(profileId, value))
+            PasswordSafe.instance[attributes] = Credentials(profileId, value)
         }
     }
 

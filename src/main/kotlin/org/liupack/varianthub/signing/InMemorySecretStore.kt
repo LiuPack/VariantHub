@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.signing
 
 /**
  * 内存实现：单测使用；也用于"不记住口令"的本次会话。
+ *
+ * @author LiuPack
  */
 class InMemorySecretStore : SecretStore {
     private val secrets = mutableMapOf<String, StoredSecret>()

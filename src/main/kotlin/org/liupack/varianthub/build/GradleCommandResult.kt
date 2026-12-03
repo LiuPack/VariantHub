@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.build
 
 /**
  * 命令拼装结果。
+ *
+ * @author LiuPack
  */
 sealed interface GradleCommandResult {
     data class Ready(val command: GradleCommand) : GradleCommandResult

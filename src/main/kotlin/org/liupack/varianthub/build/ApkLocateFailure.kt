@@ -1,7 +1,8 @@
 package org.liupack.varianthub.build
 
 /**
- * APK 定位失败原因。
+ * APK 定位失败原因
+ *
  * @author LiuPack
  */
 enum class ApkLocateFailure {

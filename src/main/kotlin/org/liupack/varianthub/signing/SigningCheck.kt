@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.signing
 
 /**
  * 签名校验结果。
+ *
+ * @author LiuPack
  */
 sealed interface SigningCheck {
     data class Valid(

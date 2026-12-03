@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.packaging
 
 /**
  * 模板渲染结果。
+ *
+ * @author LiuPack
  */
 sealed interface TemplateResult {
     data class Rendered(val text: String) : TemplateResult

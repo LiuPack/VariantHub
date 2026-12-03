@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.packaging
 
 /**
  * 名称模板渲染：`{var}` 占位替换，未知变量报错并列出可用变量。
+ *
+ * @author LiuPack
  */
 object NameTemplate {
 

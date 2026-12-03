@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.packaging
 
 /**
  * 模板可用变量（用于校验提示与 UI 列表）。
+ *
+ * @author LiuPack
  */
 object TemplateVariables {
     val ZIP = listOf(

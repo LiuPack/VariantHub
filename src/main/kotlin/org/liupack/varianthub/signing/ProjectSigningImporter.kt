@@ -18,17 +18,17 @@ object ProjectSigningImporter {
         val seen = HashSet<String>()
         val result = mutableListOf<SigningProfile>()
         for (app in apps) {
-            for (config in app.projectSigningConfigs) {
-                val storeFile = config.storeFile.trim()
+            for ((name, storeFile1, keyAlias) in app.projectSigningConfigs) {
+                val storeFile = storeFile1.trim()
                 if (storeFile.isEmpty()) continue
-                val dedupeKey = storeFile.lowercase() + "|" + config.keyAlias.trim().lowercase()
+                val dedupeKey = storeFile.lowercase() + "|" + keyAlias.trim().lowercase()
                 if (!seen.add(dedupeKey)) continue
                 result += SigningProfile(
                     id = UUID.randomUUID().toString(),
-                    name = app.moduleName + "-" + config.name,
+                    name = app.moduleName + "-" + name,
                     storeFile = storeFile,
                     storeType = STORE_TYPE_AUTO,
-                    keyAlias = config.keyAlias.trim(),
+                    keyAlias = keyAlias.trim(),
                     v1 = true,
                     v2 = true,
                     rememberPassword = false,

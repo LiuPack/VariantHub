@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.packaging
 
 /**
  * 大小写不敏感地分配唯一 zip 条目名：重名追加 `-2`、`-3`…（在扩展名之前）。
+ *
+ * @author LiuPack
  */
 class UniqueNameAllocator {
 

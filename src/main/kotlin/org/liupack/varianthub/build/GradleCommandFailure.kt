@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.build
 
 /**
  * 命令拼装失败的原因。
+ *
+ * @author LiuPack
  */
 enum class GradleCommandFailure {
     ROOT_MISSING,

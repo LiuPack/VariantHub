@@ -1,6 +1,3 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.signing
 
 /**
@@ -8,6 +5,8 @@ package org.liupack.varianthub.signing
  *
  * 硬性约束：脚本内**不含任何口令**，只含模块路径、keystore 路径、alias、布尔开关，
  * 口令通过 `-Pvh.secretsFile` 指向的临时 properties 文件在运行时读取。
+ *
+ * @author LiuPack
  */
 object InitScriptGenerator {
 

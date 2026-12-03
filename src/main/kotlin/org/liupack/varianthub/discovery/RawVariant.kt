@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.discovery
 
 /**
  * 从 IDE 模型读出的变体快照，不含任何平台类型，便于单测。
+ *
+ * @author LiuPack
  */
 data class RawVariant(
     val name: String,

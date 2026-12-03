@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.signing
 
 /**
  * secrets.properties 的键命名，生成脚本与写文件必须共用。
+ *
+ * @author LiuPack
  */
 object SecretKeys {
     fun secretKey(modulePath: String): String =

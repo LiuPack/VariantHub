@@ -1,10 +1,9 @@
-/**
- * @author LiuPack
- */
 package org.liupack.varianthub.util
 
 /**
  * 日志脱敏：构建开始前登记本次口令，所有输出行、异常消息统一替换为掩码。
+ *
+ * @author LiuPack
  */
 class Redactor {
 
