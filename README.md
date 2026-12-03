@@ -27,6 +27,28 @@ variants in one dialog, define signing once, and get a single zip with renamed A
 Progress goes to the Run tool window (tab `VariantHub`), a log file under `<output>/logs`, and a result
 dialog at the end.
 
+## Screenshots
+
+<img src="docs/screenshots/02-apps-and-variants-1200x760.png" width="720" alt="Apps and Variants">
+
+**Apps and Variants** — pick release variants across modules; the footer shows the selection count.
+
+<img src="docs/screenshots/03-signing-1200x760.png" width="720" alt="Signing">
+
+**Signing** — signing profiles with validation, and a signing mode per app.
+
+<img src="docs/screenshots/04-output-and-packaging-1200x760.png" width="720" alt="Output and Packaging">
+
+**Output and Packaging** — zip and entry name templates with live preview, plus optional extras.
+
+<img src="docs/screenshots/05-build-result-1200x760.png" width="720" alt="Build result">
+
+**Build result** — size, SHA-256 and signature state for every APK; rerun failed variants.
+
+<img src="docs/screenshots/01-menu-1200x760.png" width="520" alt="Menu entry">
+
+**Menu entry** — available from the Build and Tools menus.
+
 ## Signing
 
 Three modes per app:

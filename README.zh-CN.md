@@ -26,6 +26,28 @@
 
 过程输出到 Run 工具窗的 `VariantHub` 页，同时写日志文件（`<输出目录>/logs`），结束后弹出结果窗。
 
+## 截图
+
+<img src="docs/screenshots/02-apps-and-variants-1200x760.png" width="720" alt="应用与变体">
+
+**应用与变体** —— 跨模块勾选 release 变体，底部显示选中数量。
+
+<img src="docs/screenshots/03-signing-1200x760.png" width="720" alt="签名">
+
+**签名** —— profile 校验通过后，为每个 app 选签名方式。
+
+<img src="docs/screenshots/04-output-and-packaging-1200x760.png" width="720" alt="输出与打包">
+
+**输出与打包** —— zip 与条目名模板实时预览，可选附加项。
+
+<img src="docs/screenshots/05-build-result-1200x760.png" width="720" alt="构建结果">
+
+**构建结果** —— 每个 APK 的大小、SHA-256 与签名状态，可重跑失败项。
+
+<img src="docs/screenshots/01-menu-1200x760.png" width="520" alt="菜单入口">
+
+**菜单入口** —— Build 与 Tools 菜单均有入口。
+
 ## 签名
 
 每个 app 三选一：
