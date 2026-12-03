@@ -49,6 +49,13 @@ with renamed APKs.</p>
 </ul>
 ```
 
+## Links
+
+- Support URL: https://github.com/LiuPack/VariantHub
+- Issue Tracker: https://github.com/LiuPack/VariantHub/issues
+- License: VariantHub Non-Commercial License 1.0 (see LICENSE); commercial use requires written permission
+- Price: Free
+
 ## Categories / tags
 
 - Categories: Tools, Build

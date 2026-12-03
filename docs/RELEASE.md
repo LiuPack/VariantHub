@@ -11,15 +11,15 @@
 | 插件名 | 已定 `VariantHub` | Marketplace 标题，可改 |
 | 英文描述 | 已有 | `plugin.xml` 的 `<description>`，纯英文 |
 | 卖场长文 | `docs/MARKETPLACE.md` | 复制到 Marketplace 的 Description 字段 |
-| 厂商邮箱 | 待填 | `<vendor email="...">`，用 Marketplace 账号邮箱 |
+| 厂商邮箱 | 已填 `864517543@qq.com` | `plugin.xml` 的 `<vendor email>` |
 | 版本号 | `gradle.properties` | 每次发布递增 |
 | 变更说明 | 自动 | 由 `CHANGELOG.md` 对应版本段落生成 |
 | 图标 | 已有 | `META-INF/pluginIcon.svg`（40×40，含 `_dark`） |
 | 截图 | 待截 | 3–5 张，建议 1440×900 PNG |
-| 许可证 | 待定 | Marketplace 必选项；开源需附 LICENSE 文件 |
-| 支持/问题链接 | 待填 | Support URL、Issue Tracker URL |
+| 许可证 | 非商业（`LICENSE`） | 免费使用，商业用途需书面许可；Marketplace 选 Free + 自定义 EULA 指到仓库 |
+| 支持/问题链接 | 已定 | 仓库 https://github.com/LiuPack/VariantHub ，反馈走 Issues |
 | 分类/标签 | 卖场里选 | 建议 Tools、Build；标签 android、apk 等 |
-| 价格 | 卖场里选 | 免费；付费需 EULA + 隐私政策 |
+| 价格 | 免费 | 不涉及付费、收款与隐私政策 |
 
 ## 二、Marketplace 表单字段
 
@@ -28,10 +28,11 @@
 3. **Description**：粘贴 Long description（支持 HTML）
 4. **Categories**：Tools、Build
 5. **Tags**：android, apk, batch, build, release, signing, packaging
-6. **License**：与 LICENSE 文件一致
+6. **License**：Free；EULA 指向 https://github.com/LiuPack/VariantHub/blob/main/LICENSE
 7. **Screenshots**：至少 1 张，建议 3–5 张
 8. **Change notes**：自动，无需手填
 9. **Vendor**：LiuPack + 账号邮箱
+10. **Support / Issue Tracker**：仓库地址与 `/issues`
 
 ## 三、截图清单
 

@@ -86,6 +86,13 @@ APK 通过 AGP 的 `output-metadata.json` 定位，兼容自定义 `outputFileNa
 界面语言跟随 IDE 的语言设置。基础资源是英文，`VariantHubBundle_zh_CN.properties` 是中文；中文 IDE 显示中文，
 英文 IDE 显示英文，与操作系统 locale 无关。
 
+
+## 链接
+
+- 仓库：https://github.com/LiuPack/VariantHub
+- 问题反馈：https://github.com/LiuPack/VariantHub/issues
+- 许可：非商业使用（见 `LICENSE`），商业用途需作者书面许可
+
 ## 已知限制
 
 - 只处理 release build type；不支持 AAB、dynamic feature、Kotlin Multiplatform、test-only 模块

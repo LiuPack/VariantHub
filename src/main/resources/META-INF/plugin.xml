@@ -5,7 +5,7 @@
 
     <name>VariantHub</name>
 
-    <vendor url="https://github.com/LiuPack">LiuPack</vendor>
+    <vendor email="864517543@qq.com" url="https://github.com/LiuPack">LiuPack</vendor>
 
     <!-- Description is intentionally English-only and literal:
          the JetBrains Marketplace requires a non-localized English description,
@@ -35,15 +35,14 @@
     <resource-bundle>messages.VariantHubBundle</resource-bundle>
 
     <actions>
-        <action id="VariantHub.BatchBuildRelease"
-                class="org.liupack.varianthub.action.BatchBuildReleaseAction">
-            <add-to-group group-id="BuildMenu" anchor="last" />
-            <add-to-group group-id="ToolsMenu" anchor="last" />
+        <action class="org.liupack.varianthub.action.BatchBuildReleaseAction" id="VariantHub.BatchBuildRelease">
+            <add-to-group anchor="last" group-id="BuildMenu" />
+            <add-to-group anchor="last" group-id="ToolsMenu" />
         </action>
     </actions>
 
     <extensions defaultExtensionNs="com.intellij">
-        <notificationGroup id="VariantHub" displayType="BALLOON" />
+        <notificationGroup displayType="BALLOON" id="VariantHub" />
     </extensions>
     <extensions defaultExtensionNs="org.jetbrains.kotlin">
         <supportsKotlinPluginMode supportsK2="true" />

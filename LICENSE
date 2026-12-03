@@ -1,0 +1,53 @@
+VariantHub Non-Commercial License 1.0
+
+Copyright (c) 2026 LiuPack
+Project: https://github.com/LiuPack/VariantHub
+
+This license applies to the VariantHub Android Studio plugin and its source code
+(the "Software").
+
+1. Grant
+
+   You may use, copy, modify and redistribute the Software, in source or binary form,
+   for non-commercial purposes only, provided that you keep this license and the
+   copyright notice with every copy or substantial portion of the Software.
+
+2. Non-commercial use
+
+   Non-commercial means personal use, study, research, teaching, and internal use by
+   a non-profit organization, without direct or indirect commercial advantage and
+   without monetary compensation.
+
+3. Commercial use
+
+   Any commercial use - including use inside a for-profit company's build or release
+   process, resale, paid distribution, or inclusion in a commercial product or service -
+   requires prior written permission from the copyright holder.
+
+4. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+   OTHER DEALINGS IN THE SOFTWARE.
+
+5. Termination
+
+   Any breach of these terms terminates the license granted to you. Sections 1-4
+   survive termination to the extent required to give them effect.
+
+6. Contact
+
+   For commercial licensing, contact the copyright holder through
+   https://github.com/LiuPack/VariantHub/issues.
+
+---
+
+中文摘要（不构成额外条款）：
+
+- 允许个人学习、研究、教学及非营利组织内部使用，可复制、修改、再分发，需保留本许可与版权声明；
+- 任何商业用途（含在营利公司内用于构建/发布流程、转售、付费分发、集成进商业产品或服务）需事先获得作者书面许可；
+- 软件按“现状”提供，不提供任何担保；
+- 违反条款即终止授权；商业授权请通过仓库 Issue 联系作者。

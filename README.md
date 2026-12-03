@@ -94,6 +94,13 @@ The UI follows the IDE language setting. The base bundle is English; `VariantHub
 provides Chinese. A Chinese IDE shows Chinese strings, an English IDE shows English strings, regardless of the
 operating system locale.
 
+
+## Links
+
+- Repository: https://github.com/LiuPack/VariantHub
+- Issues / feedback: https://github.com/LiuPack/VariantHub/issues
+- License: non-commercial (see `LICENSE`); commercial use requires written permission
+
 ## Known limitations
 
 - Release build type only; no AAB, dynamic feature, Kotlin Multiplatform or test-only modules.
